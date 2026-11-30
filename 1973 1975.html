@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Bản Đồ Lịch Sử Hoạt Họa & Slide Video: 1973 – 1976</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #4e6673;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  #mapCanvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: grab;
+    transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: filter, transform;
+  }
+
+  #mapCanvas:active {
+    cursor: grabbing;
+  }
+
+  body.slide-open #mapCanvas {
+    filter: blur(5px) brightness(0.76) saturate(0.92);
+    transform: scale(1.025);
+  }
+
+  /* Thẻ ngày tháng trắng viền đen sắc nét góc trên bên trái */
+  #dateCard {
+    position: fixed;
+    top: 18px;
+    left: 20px;
+    z-index: 25;
+    background: #ffffff;
+    color: #111111;
+    border: 2.5px solid #111111;
+    box-shadow: 4px 4px 0px #111111;
+    padding: 8px 18px;
+    font-size: clamp(20px, 2.4vw, 30px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+  }
+
+  body.slide-open #dateCard {
+    background: #f7f0df;
+    transform: translateY(-2px);
+  }
+
+  /* =======================================================================
+     SLIDE TÓM TẮT & SLIDE VIDEO KIỂU MORPH CHUYỂN ĐỘNG MƯỢT MÀ
+     ======================================================================= */
+  #slideBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 68px 24px 62px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.slide-open #slideBackdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #slideCard {
+    position: relative;
+    width: min(820px, 92vw);
+    background: linear-gradient(155deg, rgba(250, 244, 230, 0.97) 0%, rgba(238, 226, 198, 0.97) 100%);
+    color: #181512;
+    border: 2.5px solid #141414;
+    box-shadow: 10px 10px 0px rgba(17, 17, 17, 0.88), 0 24px 48px rgba(0, 0, 0, 0.44);
+    border-radius: 6px;
+    padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3.2vw, 34px);
+    transform-origin: 12% 8%;
+    transform: translate(-18px, -16px) scale(0.86);
+    clip-path: inset(0 0 12% 0 round 6px);
+    opacity: 0;
+    transition:
+      transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+      clip-path 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.42s ease;
+  }
+
+  body.slide-open #slideCard {
+    transform: translate(0, 0) scale(1);
+    clip-path: inset(0 0 0 0 round 6px);
+    opacity: 1;
+  }
+
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid rgba(24, 21, 18, 0.16);
+  }
+
+  .slide-kicker {
+    display: inline-block;
+    background: #c82820;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 3px;
+    margin-bottom: 5px;
+  }
+
+  .slide-title {
+    font-size: clamp(19px, 2.4vw, 26px);
+    font-weight: 800;
+    color: #141210;
+    line-height: 1.25;
+  }
+
+  .slide-step-badge {
+    flex-shrink: 0;
+    background: #141414;
+    color: #f7f0df;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .slide-bullets.hidden {
+    display: none;
+  }
+
+  .slide-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: clamp(15px, 1.55vw, 17.5px);
+    line-height: 1.5;
+    color: #221e1a;
+    background: rgba(255, 255, 255, 0.55);
+    border-left: 4px solid #c82820;
+    padding: 10px 14px;
+    border-radius: 0 5px 5px 0;
+  }
+
+  .slide-item strong {
+    color: #9e1812;
+    font-weight: 800;
+  }
+
+  .slide-dot {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #141414;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  /* Khung Video Tư Liệu 16:9 bên trong Slide */
+  #slideVideoWrap {
+    display: none;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 52vh;
+    background: #111315;
+    border: 2px solid #141414;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.6);
+  }
+
+  #slideVideoWrap.visible {
+    display: block;
+  }
+
+  #victoryVideo,
+  #victoryIframe {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border: none;
+    object-fit: contain;
+    background: #000000;
+  }
+
+  #victoryIframe.hidden,
+  #victoryVideo.hidden {
+    display: none;
+  }
+
+  /* Màn hình hướng dẫn nếu chưa có file MP4 trong thư mục */
+  #videoFallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    text-align: center;
+    background: radial-gradient(circle at center, #25292e 0%, #121417 100%);
+    color: #f3efe6;
+  }
+
+  #videoFallback.show {
+    display: flex;
+  }
+
+  #videoFallback code {
+    background: rgba(255, 255, 255, 0.14);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: #ffdf6b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .pick-video-btn {
+    background: #c82820;
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .pick-video-btn:hover {
+    background: #a61d16;
+    transform: translateY(-1px);
+  }
+
+  /* Chuyển động xuất hiện tuần tự */
+  .slide-anim {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.slide-open .slide-anim {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  body.slide-open .delay-1 { transition-delay: 0.08s; }
+  body.slide-open .delay-2 { transition-delay: 0.15s; }
+  body.slide-open .delay-3 { transition-delay: 0.22s; }
+  body.slide-open .delay-4 { transition-delay: 0.29s; }
+  body.slide-open .delay-5 { transition-delay: 0.36s; }
+
+  .slide-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(24, 21, 18, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .slide-takeaway {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #4a3d28;
+  }
+
+  .slide-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-btn {
+    border: 1.8px solid #141414;
+    background: #ffffff;
+    color: #141414;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .slide-btn:hover {
+    transform: translateY(-1px);
+    background: #f0e6d2;
+  }
+
+  .slide-btn.primary {
+    background: #c82820;
+    color: #ffffff;
+    border-color: #141414;
+  }
+
+  .slide-btn.primary:hover {
+    background: #a81e17;
+  }
+
+  /* =======================================================================
+     THANH ĐIỀU KHIỂN SIÊU GỌN Ở DƯỚI ĐÁY
+     ======================================================================= */
+  #controlsBar {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 12px;
+    background: rgba(18, 22, 26, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    color: #f3f4f6;
+    font-size: 12px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  #controlsBar.hidden-ui {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 24px);
+  }
+
+  .ctrl-btn {
+    background: transparent;
+    border: none;
+    color: #f3f4f6;
+    cursor: pointer;
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .ctrl-btn.active {
+    background: #d93829;
+    color: #ffffff;
+  }
+
+  .ctrl-divider {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  #timelineTrack {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: clamp(145px, 25vw, 310px);
+    height: 22px;
+    cursor: pointer;
+  }
+
+  .stage-seg {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    transition: height 0.15s ease, background 0.15s ease;
+  }
+
+  .stage-seg.is-video-seg {
+    background: rgba(241, 196, 15, 0.32);
+  }
+
+  .stage-seg:hover {
+    height: 9px;
+    background: rgba(255, 255, 255, 0.38);
+  }
+
+  .stage-fill {
+    height: 100%;
+    width: 0%;
+    background: #e63928;
+    border-radius: 3px;
+  }
+
+  .stage-seg.is-video-seg .stage-fill {
+    background: #f1c40f;
+  }
+
+  #unhideToast {
+    position: fixed;
+    bottom: 14px;
+    right: 16px;
+    z-index: 25;
+    background: rgba(17, 17, 17, 0.72);
+    color: #ffffff;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  #unhideToast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="mapCanvas"></canvas>
+
+<div id="dateCard">27-01-1973</div>
+
+<!-- Lớp Slide Tóm Tắt & Slide Video Morph -->
+<div id="slideBackdrop">
+  <div id="slideCard">
+    <div class="slide-header slide-anim delay-1">
+      <div>
+        <div class="slide-kicker" id="slideKicker">Tóm tắt giai đoạn</div>
+        <h2 class="slide-title" id="slideTitle">Hiệp định Paris & Thế trận sau hiệp định</h2>
+      </div>
+      <div class="slide-step-badge" id="slideStepBadge">1 / 10</div>
+    </div>
+
+    <!-- Danh sách gạch đầu dòng cho các slide tóm tắt -->
+    <ul class="slide-bullets" id="slideBullets"></ul>
+
+    <!-- Khung Video tư liệu cho Slide Video 30/04 -->
+    <div id="slideVideoWrap" class="slide-anim delay-2">
+      <video id="victoryVideo" controls playsinline preload="metadata"></video>
+      <iframe id="victoryIframe" class="hidden" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      <div id="videoFallback">
+        <div style="font-size: 15px; font-weight: 700;">Chưa tìm thấy file video tư liệu trong thư mục</div>
+        <div style="font-size: 13px; color: #cbd5e1; max-width: 460px; line-height: 1.45;">
+          Hãy đặt file video cạnh <code>index.html</code> với tên <code>chien-thang-30-4.mp4</code> khi upload lên GitHub, hoặc chọn nhanh file từ máy tính để chạy thử ngay:
+        </div>
+        <button type="button" class="pick-video-btn" id="btnPickLocalVideo">📂 Chọn file video (.mp4) trên máy</button>
+        <input type="file" id="localVideoInput" accept="video/*" style="display:none" />
+      </div>
+    </div>
+
+    <div class="slide-footer slide-anim delay-5">
+      <div class="slide-takeaway" id="slideTakeaway"></div>
+      <div class="slide-actions">
+        <button class="slide-btn" id="btnChangeVideo" style="display:none" title="Chọn file video khác">Đổi video</button>
+        <button class="slide-btn" id="btnCloseSlide" title="Xem lại bản đồ (S)">Xem bản đồ</button>
+        <button class="slide-btn primary" id="btnNextFromSlide" title="Chuyển sang mốc tiếp theo (→)">Tiếp tục ➔</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Thanh điều khiển thu gọn -->
+<div id="controlsBar">
+  <button class="ctrl-btn" id="btnPrev" title="Cảnh trước (←)">⏮</button>
+  <button class="ctrl-btn" id="btnPlay" title="Phát / Tạm dừng (Space)">⏸</button>
+  <button class="ctrl-btn" id="btnNext" title="Cảnh tiếp (→)">⏭</button>
+
+  <div class="ctrl-divider"></div>
+
+  <div id="timelineTrack" title="Chọn mốc thời gian"></div>
+
+  <div class="ctrl-divider"></div>
+
+  <button class="ctrl-btn" id="btnSpeed" title="Tốc độ phát">1x</button>
+  <button class="ctrl-btn active" id="btnAutoSlide" title="Tự động hiện Slide tóm tắt sau mỗi phần">Auto-Slide</button>
+  <button class="ctrl-btn" id="btnToggleSlide" title="Mở / Đóng Slide hiện tại (S)">📄</button>
+  <button class="ctrl-btn active" id="btnCam" title="Tự động zoom/pan theo chiến dịch">Cam</button>
+  <button class="ctrl-btn" id="btnAudio" title="Bật / Tắt âm thanh hiệu ứng (M)">🔇</button>
+  <button class="ctrl-btn" id="btnHideUI" title="Ẩn thanh điều khiển để quay video (H)">👁</button>
+</div>
+
+<div id="unhideToast">Nhấn H để hiện thanh điều khiển</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // CẤU HÌNH VIDEO TƯ LIỆU CHIẾN THẮNG 30/04 (ĐẶT CÙNG THƯ MỤC VỚI index.html)
+  // Có thể điền tên file MP4 ('chien-thang-30-4.mp4') HOẶC dán link YouTube
+  // =========================================================================
+  const VICTORY_VIDEO_SRC = 'chien-thang-30-4.mp4';
+
+  // =========================================================================
+  // 1. HỆ TỌA ĐỘ ĐỊA LÝ & DỮ LIỆU BẢN ĐỒ VIỆT NAM (CHÍNH XÁC HÌNH CHỮ S)
+  // =========================================================================
+  const LAT0 = 16.0;
+  const COS_LAT0 = Math.cos(LAT0 * Math.PI / 180);
+
+  function lonToX(lon) {
+    return (lon - 108.0) * COS_LAT0 * 60;
+  }
+  function latToY(lat) {
+    return (16.0 - lat) * 60;
+  }
+  function geoToWorld(lon, lat) {
+    return { x: lonToX(lon), y: latToY(lat) };
+  }
+
+  const VIETNAM_MAINLAND = [
+    [102.14, 22.40],
+    [102.75, 22.78], [103.45, 22.82], [103.97, 22.52],
+    [104.55, 22.85], [104.90, 23.18], [105.32, 23.39],
+    [105.80, 23.12], [106.25, 22.96], [106.72, 22.72],
+    [106.76, 21.95], [107.15, 21.60], [108.05, 21.53],
+    [107.65, 21.22], [107.08, 20.95], [106.78, 20.72],
+    [106.58, 20.25], [106.10, 19.95], [105.92, 19.45],
+    [105.75, 18.80], [106.12, 18.35], [106.45, 18.00],
+    [106.63, 17.48], [107.12, 16.95],
+    [107.65, 16.55], [108.05, 16.25], [108.28, 16.12],
+    [108.65, 15.55], [108.92, 15.12], [109.12, 14.65],
+    [109.25, 13.78], [109.32, 13.08], [109.46, 12.88],
+    [109.22, 12.25], [109.18, 11.88], [109.02, 11.55],
+    [108.90, 11.32], [108.28, 10.92], [107.78, 10.65],
+    [107.12, 10.35], [106.82, 10.22], [106.62, 9.85],
+    [106.35, 9.55],  [105.95, 9.28],  [105.50, 9.02],
+    [104.80, 8.58],  [104.75, 8.85],  [104.92, 9.45],
+    [105.05, 9.95],  [104.48, 10.38],
+    [105.12, 10.70], [105.55, 10.95], [106.05, 10.85],
+    [105.88, 11.35], [106.15, 11.65], [106.55, 11.98],
+    [107.15, 12.18], [107.55, 12.55], [107.65, 13.15],
+    [107.52, 13.95], [107.55, 14.68],
+    [107.35, 15.65], [107.05, 16.20], [106.58, 16.62],
+    [106.05, 17.15], [105.65, 17.85], [105.15, 18.45],
+    [104.15, 19.25], [104.35, 19.85], [104.85, 20.35],
+    [104.35, 20.85], [103.55, 21.15], [102.95, 21.45],
+    [102.50, 21.85]
+  ];
+
+  const ISLAND_POLYGONS = [
+    {
+      name: 'Phú Quốc',
+      poly: [[103.86, 10.43], [104.04, 10.42], [104.02, 10.15], [103.98, 10.01], [103.92, 10.12], [103.85, 10.30]]
+    },
+    {
+      name: 'Côn Đảo',
+      poly: [[106.55, 8.73], [106.65, 8.74], [106.64, 8.65], [106.56, 8.66]]
+    },
+    {
+      name: 'Bạch Long Vĩ',
+      poly: [[107.70, 20.15], [107.76, 20.15], [107.75, 20.11], [107.70, 20.11]]
+    },
+    {
+      name: 'Lý Sơn',
+      poly: [[109.09, 15.40], [109.15, 15.39], [109.13, 15.36], [109.08, 15.37]]
+    }
+  ];
+
+  const ARCHIPELAGO_ISLANDS = [
+    { lon: 111.61, lat: 16.53, r: 2.3, group: 'HS' },
+    { lon: 111.51, lat: 16.45, r: 1.9, group: 'HS' },
+    { lon: 111.71, lat: 16.46, r: 2.0, group: 'HS' },
+    { lon: 111.74, lat: 16.58, r: 1.8, group: 'HS' },
+    { lon: 111.67, lat: 16.66, r: 1.8, group: 'HS' },
+    { lon: 111.20, lat: 15.78, r: 2.1, group: 'HS' },
+    { lon: 112.34, lat: 16.83, r: 2.7, group: 'HS' },
+    { lon: 112.27, lat: 16.93, r: 2.1, group: 'HS' },
+    { lon: 112.73, lat: 16.67, r: 2.2, group: 'HS' },
+    { lon: 112.48, lat: 16.05, r: 1.7, group: 'HS' },
+    { lon: 111.92, lat: 8.64,  r: 2.4, group: 'TS' },
+    { lon: 114.33, lat: 11.43, r: 2.3, group: 'TS' },
+    { lon: 114.36, lat: 11.45, r: 2.0, group: 'TS' },
+    { lon: 114.20, lat: 11.05, r: 2.1, group: 'TS' },
+    { lon: 114.42, lat: 10.67, r: 2.0, group: 'TS' },
+    { lon: 114.36, lat: 10.18, r: 2.2, group: 'TS' },
+    { lon: 114.48, lat: 10.38, r: 2.0, group: 'TS' },
+    { lon: 114.33, lat: 9.88,  r: 2.2, group: 'TS' },
+    { lon: 115.53, lat: 9.90,  r: 2.1, group: 'TS' },
+    { lon: 113.84, lat: 8.86,  r: 2.0, group: 'TS' },
+    { lon: 112.90, lat: 7.89,  r: 2.1, group: 'TS' },
+    { lon: 113.92, lat: 8.15,  r: 1.9, group: 'TS' },
+    { lon: 115.85, lat: 10.72, r: 2.0, group: 'TS' }
+  ];
+
+  const NEIGHBOR_POLYGONS = [
+    [
+      [102.14, 22.40], [102.14, 25.50], [116.50, 25.50], [116.50, 22.80],
+      [114.10, 22.25], [112.80, 21.65], [110.45, 20.25], [109.90, 20.30],
+      [109.75, 21.35], [108.90, 21.65], [108.05, 21.53],
+      [107.15, 21.60], [106.76, 21.95], [106.72, 22.72], [106.25, 22.96],
+      [105.80, 23.12], [105.32, 23.39], [104.90, 23.18], [104.55, 22.85],
+      [103.97, 22.52], [103.45, 22.82], [102.75, 22.78]
+    ],
+    [
+      [108.65, 19.25], [109.35, 19.95], [110.35, 20.05], [111.02, 19.65],
+      [110.55, 18.80], [109.55, 18.22], [108.72, 18.55]
+    ],
+    [
+      [102.14, 22.40], [101.20, 22.35], [100.15, 21.45], [100.45, 20.35],
+      [101.35, 19.65], [101.85, 17.95], [103.15, 17.95], [104.25, 17.25],
+      [104.85, 16.55], [105.45, 15.20], [105.75, 14.35], [106.65, 14.35],
+      [107.55, 14.68], [107.35, 15.65], [107.05, 16.20], [106.58, 16.62],
+      [106.05, 17.15], [105.65, 17.85], [105.15, 18.45], [104.15, 19.25],
+      [104.35, 19.85], [104.85, 20.35], [104.35, 20.85], [103.55, 21.15],
+      [102.95, 21.45], [102.50, 21.85]
+    ],
+    [
+      [102.95, 13.95], [104.25, 14.35], [105.75, 14.35], [106.65, 14.35],
+      [107.55, 14.68], [107.52, 13.95], [107.65, 13.15], [107.55, 12.55],
+      [107.15, 12.18], [106.55, 11.98], [106.15, 11.65], [105.88, 11.35],
+      [106.05, 10.85], [105.55, 10.95], [105.12, 10.70], [104.48, 10.38],
+      [103.65, 10.65], [103.10, 11.45], [102.75, 12.25], [102.45, 13.25]
+    ],
+    [
+      [98.50, 20.40], [100.15, 21.45], [100.45, 20.35], [101.35, 19.65],
+      [101.85, 17.95], [103.15, 17.95], [104.25, 17.25], [104.85, 16.55],
+      [105.45, 15.20], [105.75, 14.35], [104.25, 14.35], [102.95, 13.95],
+      [102.45, 13.25], [102.75, 12.25], [101.50, 12.60], [100.65, 13.45],
+      [100.15, 12.50], [99.45, 10.50], [98.50, 10.50]
+    ]
+  ];
+
+  const RIVERS = [
+    [[103.97, 22.52], [104.85, 21.75], [105.40, 21.25], [105.85, 21.03], [106.55, 20.28]],
+    [[103.15, 22.05], [103.95, 21.45], [104.75, 20.95], [105.38, 21.24]],
+    [[104.35, 19.35], [105.15, 18.85], [105.75, 18.75]],
+    [[106.62, 16.94], [107.12, 16.95]],
+    [[107.35, 16.32], [107.58, 16.47], [107.65, 16.55]],
+    [[107.55, 11.65], [107.02, 11.15], [106.75, 10.78], [106.82, 10.35]],
+    [[105.12, 10.70], [105.78, 10.03], [106.22, 9.52]],
+    [[105.18, 10.85], [106.15, 10.25], [106.62, 9.85]]
+  ];
+
+  const MOUNTAIN_RANGES = [
+    [[103.40, 22.55], [103.85, 22.15], [104.35, 21.65], [104.75, 21.25]],
+    [[104.65, 19.35], [105.35, 18.45], [105.95, 17.65], [106.55, 16.75], [107.15, 16.10]],
+    [[107.65, 15.20], [107.85, 14.35], [108.05, 13.45], [108.25, 12.55], [108.45, 11.85]]
+  ];
+
+  const TRUONG_SON_TRAIL = [
+    [105.70, 18.65], [106.10, 17.65], [106.52, 16.68], [106.65, 15.85],
+    [106.85, 14.85], [107.15, 13.85], [107.25, 12.85], [106.65, 11.95]
+  ];
+
+  const CONTROL_ZONES = {
+    north: [
+      [102.14, 22.40], [105.32, 23.39], [108.05, 21.53], [106.63, 17.48],
+      [107.12, 16.95], [106.58, 16.62], [105.15, 18.45], [104.15, 19.25], [102.14, 22.40]
+    ],
+    quangTriLib: [
+      [106.58, 16.62], [107.12, 16.95], [107.28, 16.72], [106.85, 16.45]
+    ],
+    tayNguyen: [
+      [107.35, 15.65], [108.45, 15.10], [108.65, 13.90], [108.55, 12.35],
+      [107.55, 12.55], [107.52, 13.95], [107.55, 14.68]
+    ],
+    hueDaNang: [
+      [106.85, 16.45], [107.28, 16.72], [108.05, 16.25], [108.65, 15.55],
+      [108.45, 15.10], [107.35, 15.65], [107.05, 16.20]
+    ],
+    centralCoast: [
+      [108.45, 15.10], [108.92, 15.12], [109.46, 12.88], [109.18, 11.88],
+      [108.55, 12.35], [108.65, 13.90]
+    ],
+    easternSaigon: [
+      [106.55, 11.98], [107.55, 12.55], [108.55, 12.35], [109.02, 11.55],
+      [107.78, 10.65], [107.12, 10.35], [107.05, 11.15]
+    ],
+    saigon: [
+      [106.05, 10.85], [106.15, 11.65], [106.55, 11.98], [107.05, 11.15],
+      [107.12, 10.35], [106.62, 10.45]
+    ],
+    mekongDelta: [
+      [104.48, 10.38], [105.12, 10.70], [106.05, 10.85], [106.62, 10.45],
+      [106.62, 9.85], [105.95, 9.28], [104.80, 8.58], [104.75, 8.85], [105.05, 9.95]
+    ]
+  };
+
+  const CITIES = [
+    { id: 'hanoi',      name: 'Hà Nội',         lon: 105.85, lat: 21.03, tier: 1, capital: true },
+    { id: 'haiphong',   name: 'Hải Phòng',      lon: 106.68, lat: 20.85, tier: 2 },
+    { id: 'vinh',       name: 'Vinh',           lon: 105.69, lat: 18.67, tier: 2 },
+    { id: 'quangtri',   name: 'Quảng Trị',      lon: 107.19, lat: 16.75, tier: 2 },
+    { id: 'hue',        name: 'Huế',            lon: 107.59, lat: 16.46, tier: 1 },
+    { id: 'danang',     name: 'Đà Nẵng',        lon: 108.21, lat: 16.06, tier: 1 },
+    { id: 'kontum',     name: 'Kon Tum',        lon: 108.00, lat: 14.35, tier: 2 },
+    { id: 'pleiku',     name: 'Pleiku',         lon: 108.00, lat: 13.98, tier: 2 },
+    { id: 'quynhon',    name: 'Quy Nhơn',       lon: 109.22, lat: 13.78, tier: 2 },
+    { id: 'tuyhoa',     name: 'Tuy Hòa',        lon: 109.30, lat: 13.09, tier: 2 },
+    { id: 'bmt',        name: 'Buôn Ma Thuột',  lon: 108.04, lat: 12.67, tier: 1 },
+    { id: 'nhatrang',   name: 'Nha Trang',      lon: 109.19, lat: 12.24, tier: 2 },
+    { id: 'phanrang',   name: 'Phan Rang',      lon: 108.99, lat: 11.57, tier: 2 },
+    { id: 'xuanloc',    name: 'Xuân Lộc',       lon: 107.42, lat: 10.93, tier: 2 },
+    { id: 'bienhoa',    name: 'Biên Hòa',       lon: 106.84, lat: 10.95, tier: 3 },
+    { id: 'saigon',     name: 'Sài Gòn',        lon: 106.70, lat: 10.78, tier: 1, alt1976: 'TP. Hồ Chí Minh' },
+    { id: 'mytho',      name: 'Mỹ Tho',         lon: 106.36, lat: 10.36, tier: 2 },
+    { id: 'cantho',     name: 'Cần Thơ',        lon: 105.78, lat: 10.03, tier: 2 },
+    { id: 'chaudoc',    name: 'Châu Đốc',       lon: 105.12, lat: 10.70, tier: 2 },
+    { id: 'camau',      name: 'Cà Mau',         lon: 105.15, lat: 9.18,  tier: 2 }
+  ];
+
+  // =========================================================================
+  // 2. ÂM THANH TỔNG HỢP (WEB AUDIO API)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = true;
+      this.noiseBuffer = null;
+    }
+
+    init() {
+      if (this.ctx) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      this.ctx = new AudioCtx();
+      const sr = this.ctx.sampleRate;
+      this.noiseBuffer = this.ctx.createBuffer(1, sr * 1.5, sr);
+      const data = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+
+    toggleMute() {
+      this.init();
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      this.muted = !this.muted;
+      return this.muted;
+    }
+
+    enableIfInteracted() {
+      this.init();
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    playGunshot() {
+      if (this.muted || !this.ctx || !this.noiseBuffer) return;
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1100 + Math.random() * 500, now);
+      filter.Q.value = 1.4;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(now, Math.random() * 0.5, 0.09);
+    }
+
+    playArtillery() {
+      if (this.muted || !this.ctx || !this.noiseBuffer) return;
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(260, now);
+      filter.frequency.exponentialRampToValueAtTime(55, now + 0.45);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(now, 0, 0.5);
+    }
+
+    playWhoosh() {
+      if (this.muted || !this.ctx || !this.noiseBuffer) return;
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(280, now);
+      filter.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+      filter.Q.value = 2.0;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(now, 0, 0.26);
+    }
+
+    playTriumph() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const freqs = [261.63, 329.63, 392.00, 523.25];
+      freqs.forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.05);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now + idx * 0.05);
+        gain.gain.linearRampToValueAtTime(0.045, now + idx * 0.05 + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.6);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.05);
+        osc.stop(now + 1.65);
+      });
+    }
+  }
+
+  const sound = new SoundEngine();
+
+  // =========================================================================
+  // 3. KỊCH BẢN LỊCH SỬ & SLIDE TÓM TẮT + SLIDE VIDEO 30/04 (10 MỐC)
+  // =========================================================================
+  const SCENES = [
+    // MỐC 1
+    {
+      date: '27-01-1973',
+      duration: 8.5,
+      cam: { lon: 107.6, lat: 16.0, zoom: 1.05 },
+      show17th: true,
+      is1976: false,
+      summary: {
+        kicker: 'Bối cảnh & Hiệp định Paris',
+        title: 'Hiệp định Paris (27/01/1973) & Cuộc đấu tranh chống lấn chiếm',
+        bullets: [
+          '<strong>Ký kết Hiệp định Paris:</strong> Thắng lợi <em>"Điện Biên Phủ trên không"</em> buộc Mỹ ký kết, cam kết rút hết quân đội Mỹ và đồng minh, không can thiệp nội bộ Việt Nam.',
+          '<strong>Âm mưu phá hoại của Mỹ – VNCH:</strong> Mỹ giữ lại hơn <strong>20.000 cố vấn</strong>, tiếp tục viện trợ; VNCH mở chiến dịch <em>"tràn ngập lãnh thổ"</em>, hành quân bình định lấn chiếm.',
+          '<strong>Quân Giải phóng phản công:</strong> Từ cuối năm 1973, quân ta kiên quyết đánh trả, tái chiếm các vùng bị lấn chiếm và mở rộng vùng giải phóng.'
+        ],
+        takeaway: 'Ý nghĩa: Tạo bước ngoặt so sánh lực lượng có lợi cho cách mạng.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 0, hueDaNang: 0,
+        centralCoast: 0, easternSaigon: 0, saigon: 0, mekongDelta: 0
+      },
+      labels: [
+        { text: 'Hiệp định Paris (27-01-1973)', lon: 108.5, lat: 19.6, style: 'banner', t0: 0.05, t1: 0.95 },
+        { text: 'Vĩ tuyến 17', lon: 108.35, lat: 16.95, style: 'tag', t0: 0.0, t1: 1.0 },
+        { text: 'Mỹ rút quân', lon: 110.3, lat: 13.8, style: 'sub', t0: 0.15, t1: 0.65 },
+        { text: 'Tràn ngập lãnh thổ', lon: 108.9, lat: 11.0, style: 'warn', t0: 0.42, t1: 0.78 },
+        { text: 'Phản công tái chiếm', lon: 106.8, lat: 13.2, style: 'lib', t0: 0.72, t1: 1.0 }
+      ],
+      arrows: [
+        { from: [108.25, 16.05], to: [110.4, 15.2], ctrl: [109.4, 15.8], faction: 'USA', t0: 0.1, t1: 0.55, width: 5 },
+        { from: [106.85, 10.75], to: [109.8, 9.8], ctrl: [108.5, 10.0], faction: 'USA', t0: 0.12, t1: 0.58, width: 5 },
+        { from: [107.55, 16.45], to: [107.15, 16.75], ctrl: [107.45, 16.65], faction: 'VNCH', t0: 0.40, t1: 0.72, width: 4.5 },
+        { from: [107.30, 11.10], to: [106.75, 11.85], ctrl: [107.15, 11.55], faction: 'VNCH', t0: 0.44, t1: 0.75, width: 4.5 },
+        { from: [106.60, 11.95], to: [107.15, 11.35], ctrl: [106.80, 11.60], faction: 'CHMNVN', t0: 0.74, t1: 0.98, width: 5.5 }
+      ],
+      units: [
+        { faction: 'VNDCCH', path: [[105.85, 21.03]], t0: 0, t1: 1 },
+        { faction: 'CHMNVN', path: [[107.05, 16.78]], t0: 0, t1: 1 },
+        { faction: 'CHMNVN', path: [[106.60, 11.95], [106.60, 11.95], [107.05, 11.45]], t0: 0.4, t1: 0.95 },
+        { faction: 'USA', path: [[108.25, 16.05], [110.4, 15.2]], t0: 0.1, t1: 0.6 },
+        { faction: 'USA', path: [[106.85, 10.75], [109.8, 9.8]], t0: 0.12, t1: 0.62 },
+        { faction: 'VNCH', path: [[106.72, 10.78]], t0: 0, t1: 1 },
+        { faction: 'VNCH', path: [[107.60, 16.45], [107.25, 16.68], [107.55, 16.48]], t0: 0.4, t1: 0.9 }
+      ],
+      battles: [
+        { lon: 107.18, lat: 16.72, t0: 0.48, t1: 0.85, intensity: 0.5 },
+        { lon: 106.85, lat: 11.65, t0: 0.52, t1: 0.92, intensity: 0.6 }
+      ],
+      pulses: []
+    },
+
+    // MỐC 2
+    {
+      date: '1973 - 1974',
+      duration: 8.0,
+      cam: { lon: 106.0, lat: 17.6, zoom: 1.42 },
+      show17th: true,
+      is1976: false,
+      summary: {
+        kicker: 'Hậu phương lớn Miền Bắc',
+        title: 'Khôi phục kinh tế – xã hội & Chi viện chiến trường (1973 – 1974)',
+        bullets: [
+          '<strong>Khôi phục & phát triển kinh tế:</strong> Đến cuối năm 1974, miền Bắc cơ bản phục hồi thủy nông, giao thông, văn hóa, y tế; nhiều ngành đạt và vượt mức <strong>1964 và 1971</strong>.',
+          '<strong>Chi viện sức người quy mô lớn:</strong> Trong 2 năm 1973–1974 đưa vào miền Nam, Lào, Cam-pu-chia gần <strong>20 vạn bộ đội</strong>; đầu năm 1975 bổ sung thêm <strong>57.000 bộ đội</strong>.',
+          '<strong>Bảo đảm hậu cần chiến lược:</strong> Tăng cường chi viện vật chất kĩ thuật, đáp ứng đầy đủ nhu cầu cấp bách cho tổng tiến công.'
+        ],
+        takeaway: 'Vai trò: Hậu phương miền Bắc vững mạnh là nhân tố quyết định thắng lợi.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 0, hueDaNang: 0,
+        centralCoast: 0, easternSaigon: 0, saigon: 0, mekongDelta: 0
+      },
+      labels: [
+        { text: 'Khôi phục kinh tế', lon: 107.6, lat: 20.6, style: 'lib', t0: 0.08, t1: 0.85 },
+        { text: 'Đường Trường Sơn', lon: 105.0, lat: 16.4, style: 'tag', t0: 0.15, t1: 0.95 },
+        { text: 'Chi viện > 25 vạn quân', lon: 105.1, lat: 14.8, style: 'banner', t0: 0.25, t1: 0.98 },
+        { text: 'Lào', lon: 103.2, lat: 18.8, style: 'country', t0: 0.0, t1: 1.0 },
+        { text: 'Cam-pu-chia', lon: 104.8, lat: 12.8, style: 'country', t0: 0.0, t1: 1.0 }
+      ],
+      arrows: [
+        { from: [105.85, 20.95], to: [105.70, 18.70], ctrl: [105.65, 19.85], faction: 'VNDCCH', t0: 0.10, t1: 0.45, width: 6 },
+        { from: [105.70, 18.65], to: [106.85, 14.85], ctrl: [106.15, 16.75], faction: 'VNDCCH', t0: 0.25, t1: 0.75, width: 7 },
+        { from: [106.85, 14.85], to: [107.45, 12.80], ctrl: [107.15, 13.85], faction: 'VNDCCH', t0: 0.55, t1: 0.95, width: 6.5 },
+        { from: [106.85, 14.85], to: [106.55, 11.98], ctrl: [106.45, 13.30], faction: 'VNDCCH', t0: 0.60, t1: 0.98, width: 6 },
+        { from: [105.65, 18.50], to: [103.85, 18.50], ctrl: [104.75, 18.85], faction: 'VNDCCH', t0: 0.30, t1: 0.70, width: 4.5 },
+        { from: [106.75, 14.50], to: [105.35, 13.45], ctrl: [106.05, 14.15], faction: 'VNDCCH', t0: 0.50, t1: 0.90, width: 4.5 }
+      ],
+      units: [
+        { faction: 'VNDCCH', path: [[105.85, 20.95], [105.70, 18.65], [106.65, 15.85], [107.25, 12.95]], t0: 0.12, t1: 0.95 },
+        { faction: 'VNDCCH', path: [[105.70, 18.65], [106.52, 16.68], [106.85, 14.85], [106.55, 11.98]], t0: 0.28, t1: 0.98 },
+        { faction: 'VNDCCH', path: [[105.65, 18.50], [103.85, 18.50]], t0: 0.30, t1: 0.72 },
+        { faction: 'CHMNVN', path: [[107.45, 12.80]], t0: 0, t1: 1 }
+      ],
+      battles: [],
+      pulses: [
+        { lon: 105.85, lat: 21.03, color: '#e63928', t0: 0.05, t1: 0.9 },
+        { lon: 106.68, lat: 20.85, color: '#e63928', t0: 0.15, t1: 0.9 },
+        { lon: 105.69, lat: 18.67, color: '#e63928', t0: 0.25, t1: 0.9 }
+      ]
+    },
+
+    // MỐC 3
+    {
+      date: '01-1974',
+      duration: 8.5,
+      cam: { lon: 110.5, lat: 16.7, zoom: 2.35 },
+      show17th: true,
+      is1976: false,
+      summary: {
+        kicker: 'Biến cố trên Biển Đông',
+        title: 'Trung Quốc tấn công chiếm đóng Quần đảo Hoàng Sa (01/1974)',
+        bullets: [
+          '<strong>Sự kiện bất ngờ:</strong> Tháng 1/1974, Trung Quốc đưa lực lượng tấn công và chiếm đóng hoàn toàn <strong>Quần đảo Hoàng Sa</strong> đang do chính quyền Sài Gòn quản lý.',
+          '<strong>Thái độ của Mỹ:</strong> Mỹ và Hạm đội 7 làm ngơ, từ chối hỗ trợ VNCH dù được yêu cầu.',
+          '<strong>Lập trường của ta:</strong> Chính phủ CMLT Cộng hòa miền Nam Việt Nam ra tuyên bố phản đối hành động của Trung Quốc; quan hệ Việt – Trung thêm căng thẳng.'
+        ],
+        takeaway: 'Khẳng định: Hoàng Sa và Trường Sa là chủ quyền thiêng liêng của Việt Nam.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 0, hueDaNang: 0,
+        centralCoast: 0, easternSaigon: 0, saigon: 0, mekongDelta: 0
+      },
+      labels: [
+        { text: 'TQ tấn công Hoàng Sa (01-1974)', lon: 111.8, lat: 17.7, style: 'banner', t0: 0.12, t1: 0.98 },
+        { text: 'Hạm đội 7 (Mỹ - Không can thiệp)', lon: 111.5, lat: 14.6, style: 'sub', t0: 0.35, t1: 0.92 },
+        { text: 'CHMNVN phản đối', lon: 108.9, lat: 16.7, style: 'lib', t0: 0.65, t1: 1.0 }
+      ],
+      arrows: [
+        { from: [110.45, 18.45], to: [111.55, 16.65], ctrl: [110.85, 17.65], faction: 'CHINA', t0: 0.10, t1: 0.55, width: 6 },
+        { from: [111.15, 18.30], to: [112.25, 16.85], ctrl: [111.75, 17.65], faction: 'CHINA', t0: 0.15, t1: 0.58, width: 5.5 }
+      ],
+      units: [
+        { faction: 'CHINA', path: [[110.45, 18.45], [111.55, 16.60]], t0: 0.10, t1: 0.60 },
+        { faction: 'CHINA', path: [[111.15, 18.30], [112.25, 16.82]], t0: 0.15, t1: 0.62 },
+        { faction: 'VNCH',  path: [[111.65, 16.48], [111.65, 16.48], [111.10, 15.85]], t0: 0.0, t1: 0.85 },
+        { faction: 'USA',   path: [[111.40, 14.95]], t0: 0.0, t1: 1.0 },
+        { faction: 'CHMNVN', path: [[107.15, 16.75]], t0: 0.0, t1: 1.0 }
+      ],
+      battles: [
+        { lon: 111.68, lat: 16.53, t0: 0.42, t1: 0.78, intensity: 0.9 }
+      ],
+      pulses: [
+        { lon: 107.15, lat: 16.75, color: '#e63928', t0: 0.65, t1: 1.0 }
+      ]
+    },
+
+    // MỐC 4
+    {
+      date: '10-03 - 24-03-1975',
+      duration: 9.0,
+      cam: { lon: 108.25, lat: 13.5, zoom: 2.85 },
+      show17th: false,
+      is1976: false,
+      summary: {
+        kicker: 'Tổng tiến công Mùa Xuân 1975 • Chiến dịch 1',
+        title: 'Chiến dịch Tây Nguyên (04/03 – 24/03/1975)',
+        bullets: [
+          '<strong>Trận then chốt Buôn Ma Thuột (10/03):</strong> Sau nghi binh tại Kon Tum – Pleiku, quân ta đánh thẳng và giải phóng Buôn Ma Thuột; đập tan phản kích của địch (12/03).',
+          '<strong>Địch hoảng loạn rút chạy (14/03):</strong> Hệ thống phòng thủ Tây Nguyên rung chuyển, Nguyễn Văn Thiệu lệnh rút toàn bộ quân về giữ Duyên hải miền Trung.',
+          '<strong>Giải phóng toàn Tây Nguyên (24/03):</strong> Vùng chiến lược rộng lớn hoàn toàn giải phóng.'
+        ],
+        takeaway: 'Bước ngoặt: Chuyển từ tiến công chiến lược sang Tổng tiến công chiến lược.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 0, hueDaNang: 0,
+        centralCoast: 0, easternSaigon: 0, saigon: 0, mekongDelta: 0
+      },
+      controlTarget: { tayNguyen: 1 },
+      controlTransition: [0.45, 0.92],
+      labels: [
+        { text: 'Chiến dịch Tây Nguyên', lon: 108.15, lat: 14.85, style: 'banner', t0: 0.05, t1: 0.98 },
+        { text: 'Nghi binh (04-03)', lon: 107.25, lat: 14.20, style: 'sub', t0: 0.08, t1: 0.45 },
+        { text: 'Then chốt Buôn Ma Thuột (10-03)', lon: 108.15, lat: 12.25, style: 'lib', t0: 0.22, t1: 0.85 },
+        { text: 'VNCH rút chạy Đường 7 (14-03)', lon: 108.75, lat: 13.45, style: 'warn', t0: 0.58, t1: 0.96 }
+      ],
+      arrows: [
+        { from: [107.45, 14.55], to: [107.95, 14.32], ctrl: [107.70, 14.50], faction: 'CHMNVN', t0: 0.05, t1: 0.35, width: 4.5 },
+        { from: [107.45, 13.95], to: [107.95, 13.98], ctrl: [107.70, 14.02], faction: 'CHMNVN', t0: 0.08, t1: 0.38, width: 4.5 },
+        { from: [107.45, 12.75], to: [108.00, 12.67], ctrl: [107.72, 12.80], faction: 'VNDCCH', t0: 0.20, t1: 0.50, width: 7.5 },
+        { from: [107.65, 12.15], to: [108.02, 12.62], ctrl: [107.75, 12.35], faction: 'CHMNVN', t0: 0.22, t1: 0.50, width: 6.5 },
+        { from: [108.45, 12.75], to: [108.12, 12.68], ctrl: [108.30, 12.80], faction: 'VNCH', t0: 0.45, t1: 0.62, width: 4 },
+        { from: [108.05, 13.95], to: [109.25, 13.12], ctrl: [108.65, 13.55], faction: 'VNCH', t0: 0.60, t1: 0.92, width: 5.5 },
+        { from: [108.05, 12.75], to: [108.95, 13.15], ctrl: [108.50, 12.85], faction: 'VNDCCH', t0: 0.68, t1: 0.98, width: 6.5 }
+      ],
+      units: [
+        { faction: 'VNDCCH', path: [[107.45, 12.75], [108.04, 12.67], [108.85, 13.12]], t0: 0.20, t1: 0.96 },
+        { faction: 'CHMNVN', path: [[107.45, 14.35], [108.00, 14.25]], t0: 0.08, t1: 0.70 },
+        { faction: 'VNCH',   path: [[108.04, 12.67], [108.04, 12.67], [108.60, 12.85]], t0: 0.0, t1: 0.55 },
+        { faction: 'VNCH',   path: [[108.00, 13.98], [108.00, 13.98], [109.28, 13.10]], t0: 0.58, t1: 0.94 }
+      ],
+      battles: [
+        { lon: 108.04, lat: 12.67, t0: 0.32, t1: 0.64, intensity: 1.0 },
+        { lon: 108.75, lat: 13.38, t0: 0.68, t1: 0.90, intensity: 0.7 }
+      ],
+      pulses: []
+    },
+
+    // MỐC 5
+    {
+      date: '21-03 - 29-03-1975',
+      duration: 8.5,
+      cam: { lon: 107.95, lat: 16.25, zoom: 3.1 },
+      show17th: false,
+      is1976: false,
+      summary: {
+        kicker: 'Tổng tiến công Mùa Xuân 1975 • Chiến dịch 2',
+        title: 'Chiến dịch Huế – Đà Nẵng (21/03 – 29/03/1975)',
+        bullets: [
+          '<strong>Giải phóng Huế (21–23/03):</strong> Quân ta đánh thẳng vào căn cứ địch, khóa chặt các đường rút chạy; ngày 23/03 giải phóng Huế và toàn tỉnh Thừa Thiên.',
+          '<strong>Tiến công Đà Nẵng (29/03):</strong> Hơn <strong>100.000 quân địch</strong> dồn về căn cứ liên hợp Đà Nẵng rơi vào hỗn loạn, mất sức chiến đấu.',
+          '<strong>Ba mũi hợp vây:</strong> Sáng 29/03, quân ta từ 3 phía Bắc – Tây – Nam tiến thẳng vào thành phố, <strong>15h chiều</strong> giải phóng hoàn toàn Đà Nẵng.'
+        ],
+        takeaway: 'Kết quả: Đập tan phòng tuyến mạnh nhất miền Trung, đẩy Sài Gòn vào thế cô lập.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 1, hueDaNang: 0,
+        centralCoast: 0, easternSaigon: 0, saigon: 0, mekongDelta: 0
+      },
+      controlTarget: { hueDaNang: 1, centralCoast: 0.6 },
+      controlTransition: [0.35, 0.92],
+      labels: [
+        { text: 'Chiến dịch Huế - Đà Nẵng', lon: 108.2, lat: 17.0, style: 'banner', t0: 0.05, t1: 0.98 },
+        { text: 'Giải phóng Huế (23-03)', lon: 107.1, lat: 16.45, style: 'lib', t0: 0.18, t1: 0.65 },
+        { text: 'Giải phóng Đà Nẵng (29-03)', lon: 108.75, lat: 16.05, style: 'lib', t0: 0.58, t1: 0.98 }
+      ],
+      arrows: [
+        { from: [107.15, 16.75], to: [107.58, 16.48], ctrl: [107.38, 16.68], faction: 'VNDCCH', t0: 0.08, t1: 0.40, width: 6 },
+        { from: [107.25, 16.20], to: [107.68, 16.38], ctrl: [107.48, 16.22], faction: 'CHMNVN', t0: 0.10, t1: 0.42, width: 6 },
+        { from: [107.65, 16.45], to: [108.18, 16.08], ctrl: [107.95, 16.32], faction: 'VNCH', t0: 0.32, t1: 0.55, width: 4.5 },
+        { from: [107.75, 16.35], to: [108.18, 16.08], ctrl: [107.98, 16.26], faction: 'VNDCCH', t0: 0.48, t1: 0.85, width: 6.5 },
+        { from: [107.65, 15.95], to: [108.18, 16.06], ctrl: [107.90, 15.98], faction: 'CHMNVN', t0: 0.50, t1: 0.85, width: 6.5 },
+        { from: [108.55, 15.55], to: [108.23, 16.03], ctrl: [108.45, 15.78], faction: 'VNDCCH', t0: 0.52, t1: 0.85, width: 6.5 }
+      ],
+      units: [
+        { faction: 'VNDCCH', path: [[107.15, 16.75], [107.59, 16.46], [108.20, 16.07]], t0: 0.08, t1: 0.85 },
+        { faction: 'CHMNVN', path: [[107.65, 15.95], [108.18, 16.06]], t0: 0.48, t1: 0.85 },
+        { faction: 'VNDCCH', path: [[108.55, 15.55], [108.23, 16.03]], t0: 0.50, t1: 0.85 },
+        { faction: 'VNCH',   path: [[108.21, 16.06]], t0: 0.0, t1: 0.82 }
+      ],
+      battles: [
+        { lon: 107.59, lat: 16.46, t0: 0.22, t1: 0.44, intensity: 0.8 },
+        { lon: 108.21, lat: 16.06, t0: 0.62, t1: 0.88, intensity: 1.0 }
+      ],
+      pulses: []
+    },
+
+    // MỐC 6
+    {
+      date: '09-04 - 21-04-1975',
+      duration: 8.5,
+      cam: { lon: 107.85, lat: 11.2, zoom: 2.85 },
+      show17th: false,
+      is1976: false,
+      summary: {
+        kicker: 'Tạo thế tiến công Sài Gòn',
+        title: 'Chọc thủng phòng tuyến Phan Rang – Xuân Lộc (09/04 – 21/04/1975)',
+        bullets: [
+          '<strong>Phá vỡ lá chắn phía Đông:</strong> Quân ta tiến công chọc thủng các căn cứ phòng thủ trọng yếu bảo vệ Sài Gòn tại <strong>Phan Rang (16/04)</strong> và <strong>Xuân Lộc (21/04)</strong>.',
+          '<strong>Mỹ di tản (18/04):</strong> Trước nguy cơ sụp đổ, Tổng thống Hoa Kỳ ra lệnh di tản hết người Mỹ ra khỏi Sài Gòn.',
+          '<strong>Nguyễn Văn Thiệu từ chức (21/04):</strong> Nội bộ chính quyền VNCH hoảng loạn cực độ, Thiệu buộc phải tuyên bố từ chức Tổng thống.'
+        ],
+        takeaway: 'Thời cơ: Cánh cửa phía Đông Sài Gòn mở toang cho trận quyết chiến cuối cùng.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 1, hueDaNang: 1,
+        centralCoast: 1, easternSaigon: 0, saigon: 0, mekongDelta: 0
+      },
+      controlTarget: { easternSaigon: 1 },
+      controlTransition: [0.35, 0.88],
+      labels: [
+        { text: 'Phan Rang (16-04)', lon: 109.25, lat: 11.82, style: 'lib', t0: 0.15, t1: 0.68 },
+        { text: 'Xuân Lộc (09–21-04)', lon: 107.52, lat: 11.35, style: 'banner', t0: 0.22, t1: 0.95 },
+        { text: 'Mỹ di tản (18-04)', lon: 107.65, lat: 9.85, style: 'sub', t0: 0.55, t1: 0.98 },
+        { text: 'Thiệu từ chức (21-04)', lon: 106.25, lat: 10.65, style: 'warn', t0: 0.72, t1: 1.0 }
+      ],
+      arrows: [
+        { from: [109.15, 12.20], to: [108.98, 11.60], ctrl: [109.12, 11.90], faction: 'VNDCCH', t0: 0.10, t1: 0.45, width: 6.5 },
+        { from: [108.95, 11.55], to: [107.48, 10.95], ctrl: [108.25, 11.15], faction: 'VNDCCH', t0: 0.35, t1: 0.75, width: 7 },
+        { from: [107.25, 11.65], to: [107.42, 10.95], ctrl: [107.30, 11.30], faction: 'CHMNVN', t0: 0.20, t1: 0.68, width: 6.5 },
+        { from: [106.72, 10.75], to: [108.25, 9.75], ctrl: [107.45, 10.15], faction: 'USA', t0: 0.55, t1: 0.95, width: 5 }
+      ],
+      units: [
+        { faction: 'VNDCCH', path: [[109.15, 12.20], [108.98, 11.58], [107.48, 10.95]], t0: 0.10, t1: 0.75 },
+        { faction: 'CHMNVN', path: [[107.25, 11.65], [107.42, 10.95]], t0: 0.20, t1: 0.72 },
+        { faction: 'VNCH',   path: [[107.42, 10.93], [107.42, 10.93], [106.88, 10.93]], t0: 0.0, t1: 0.80 },
+        { faction: 'USA',    path: [[106.72, 10.75], [108.25, 9.75]], t0: 0.55, t1: 0.95 }
+      ],
+      battles: [
+        { lon: 108.99, lat: 11.57, t0: 0.22, t1: 0.45, intensity: 0.7 },
+        { lon: 107.42, lat: 10.93, t0: 0.35, t1: 0.78, intensity: 1.0 }
+      ],
+      pulses: []
+    },
+
+    // MỐC 7: DIỄN BIẾN CHIẾN DỊCH HỒ CHÍ MINH
+    {
+      date: '26-04 - 30-04-1975',
+      duration: 10.0,
+      cam: { lon: 106.75, lat: 10.82, zoom: 4.15 },
+      show17th: false,
+      is1976: false,
+      summary: {
+        kicker: 'Tổng tiến công Mùa Xuân 1975 • Chiến dịch 3',
+        title: 'Chiến dịch Hồ Chí Minh toàn thắng (26/04 – 30/04/1975)',
+        bullets: [
+          '<strong>5 cánh quân tổng tiến công:</strong> Đúng <strong>17h ngày 26/04</strong>, 5 cánh quân đồng loạt nổ súng, vượt qua tuyến phòng thủ vòng ngoài tiến thẳng vào trung tâm Sài Gòn.',
+          '<strong>Tiến vào Dinh Độc Lập (10h45\' – 30/04):</strong> Xe tăng và bộ binh ta đánh chiếm Dinh Độc Lập, bắt giữ toàn bộ nội các, buộc Tổng thống Dương Văn Minh tuyên bố đầu hàng vô điều kiện.',
+          '<strong>Thời khắc lịch sử (11h30\' – 30/04):</strong> Chiến sĩ <strong>Bùi Quang Thận</strong> kéo lá cờ Cách mạng tung bay trên nóc Dinh Độc Lập.'
+        ],
+        takeaway: 'Chiến dịch Hồ Chí Minh toàn thắng, giải phóng Sài Gòn – Gia Định.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 1, hueDaNang: 1,
+        centralCoast: 1, easternSaigon: 1, saigon: 0, mekongDelta: 0
+      },
+      controlTarget: { saigon: 1 },
+      controlTransition: [0.45, 0.85],
+      labels: [
+        { text: 'Chiến dịch Hồ Chí Minh (26-04)', lon: 106.75, lat: 11.42, style: 'banner', t0: 0.05, t1: 0.75 },
+        { text: '5 Cánh quân tổng tiến công', lon: 107.28, lat: 11.15, style: 'lib', t0: 0.15, t1: 0.65 },
+        { text: '11:30 • 30-04-1975 • Dinh Độc Lập', lon: 106.72, lat: 10.52, style: 'victory', t0: 0.76, t1: 1.0 }
+      ],
+      arrows: [
+        { from: [106.25, 11.22], to: [106.66, 10.81], ctrl: [106.45, 11.05], faction: 'VNDCCH', t0: 0.12, t1: 0.68, width: 6.5 },
+        { from: [106.68, 11.35], to: [106.69, 10.82], ctrl: [106.65, 11.08], faction: 'VNDCCH', t0: 0.14, t1: 0.68, width: 6.5 },
+        { from: [107.25, 10.95], to: [106.72, 10.78], ctrl: [106.98, 10.88], faction: 'VNDCCH', t0: 0.10, t1: 0.72, width: 7.5 },
+        { from: [107.12, 10.48], to: [106.73, 10.76], ctrl: [106.95, 10.60], faction: 'CHMNVN', t0: 0.15, t1: 0.70, width: 6.5 },
+        { from: [106.25, 10.48], to: [106.67, 10.75], ctrl: [106.45, 10.58], faction: 'CHMNVN', t0: 0.16, t1: 0.70, width: 6.5 }
+      ],
+      units: [
+        { faction: 'VNDCCH', path: [[106.25, 11.22], [106.65, 10.82]], t0: 0.12, t1: 0.70 },
+        { faction: 'VNDCCH', path: [[106.68, 11.35], [106.69, 10.83]], t0: 0.14, t1: 0.70 },
+        { faction: 'VNDCCH', path: [[107.25, 10.95], [106.70, 10.78]], t0: 0.10, t1: 0.74, isTankLead: true },
+        { faction: 'CHMNVN', path: [[107.12, 10.48], [106.74, 10.75]], t0: 0.15, t1: 0.72 },
+        { faction: 'CHMNVN', path: [[106.25, 10.48], [106.66, 10.74]], t0: 0.16, t1: 0.72 },
+        { faction: 'VNCH',   path: [[106.70, 10.78]], t0: 0.0, t1: 0.74 }
+      ],
+      battles: [
+        { lon: 106.84, lat: 10.94, t0: 0.25, t1: 0.52, intensity: 0.85 },
+        { lon: 106.70, lat: 10.78, t0: 0.52, t1: 0.75, intensity: 1.0 }
+      ],
+      pulses: [
+        { lon: 106.70, lat: 10.78, color: '#f1c40f', t0: 0.76, t1: 1.0 }
+      ],
+      victoryFlagAt: { lon: 106.70, lat: 10.78, t0: 0.76 }
+    },
+
+    // MỐC 8: SLIDE VIDEO TƯ LIỆU CHIẾN THẮNG 30/04/1975
+    {
+      date: '30-04-1975 • VIDEO',
+      duration: 1.0,
+      videoOnly: true,
+      cam: { lon: 106.70, lat: 10.78, zoom: 4.15 },
+      show17th: false,
+      is1976: false,
+      summary: {
+        kicker: 'Tư liệu lịch sử • 30/04/1975',
+        title: 'Khoảnh khắc Chiến thắng 30/04/1975 tại Dinh Độc Lập',
+        bullets: [],
+        takeaway: '11h30\' ngày 30/04/1975 • Chiến dịch Hồ Chí Minh toàn thắng.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 1, hueDaNang: 1,
+        centralCoast: 1, easternSaigon: 1, saigon: 1, mekongDelta: 0
+      },
+      labels: [],
+      arrows: [],
+      units: [
+        { faction: 'VNDCCH', path: [[106.70, 10.78]], t0: 0, t1: 1 }
+      ],
+      battles: [],
+      pulses: [
+        { lon: 106.70, lat: 10.78, color: '#f1c40f', t0: 0, t1: 1.0 }
+      ],
+      victoryFlagAt: { lon: 106.70, lat: 10.78, t0: 0 }
+    },
+
+    // MỐC 9
+    {
+      date: '02-05-1975',
+      duration: 7.5,
+      cam: { lon: 105.75, lat: 9.8, zoom: 2.55 },
+      show17th: false,
+      is1976: false,
+      summary: {
+        kicker: 'Giải phóng hoàn toàn Miền Nam',
+        title: 'Đồng loạt nổi dậy tại ĐBSCL & Giải phóng Châu Đốc (02/05/1975)',
+        bullets: [
+          '<strong>Tiến công & nổi dậy đồng loạt:</strong> Ngay sau chiến thắng Sài Gòn, lực lượng vũ trang và nhân dân các tỉnh miền Nam còn lại đồng loạt nổi dậy giành chính quyền.',
+          '<strong>Tỉnh cuối cùng được giải phóng:</strong> Đến ngày <strong>02/05/1975</strong>, <strong>Châu Đốc</strong> là tỉnh cuối cùng ở miền Nam hoàn toàn giải phóng.',
+          '<strong>Vẹn toàn non sông:</strong> Kết thúc thắng lợi cuộc kháng chiến chống Mỹ, cứu nước, mở ra kỷ nguyên độc lập, thống nhất.'
+        ],
+        takeaway: 'Mốc son: 02/05/1975 – Miền Nam hoàn toàn giải phóng.'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 1, hueDaNang: 1,
+        centralCoast: 1, easternSaigon: 1, saigon: 1, mekongDelta: 0
+      },
+      controlTarget: { mekongDelta: 1 },
+      controlTransition: [0.15, 0.80],
+      labels: [
+        { text: 'Đồng loạt nổi dậy giải phóng ĐBSCL', lon: 106.1, lat: 9.25, style: 'banner', t0: 0.08, t1: 0.95 },
+        { text: 'Châu Đốc (02-05 - Tỉnh cuối cùng)', lon: 104.85, lat: 11.15, style: 'lib', t0: 0.45, t1: 1.0 },
+        { text: 'Phú Quốc', lon: 103.55, lat: 10.25, style: 'tag', t0: 0.2, t1: 1.0 },
+        { text: 'Côn Đảo', lon: 106.95, lat: 8.68, style: 'tag', t0: 0.2, t1: 1.0 }
+      ],
+      arrows: [
+        { from: [106.62, 10.68], to: [105.82, 10.05], ctrl: [106.25, 10.35], faction: 'CHMNVN', t0: 0.08, t1: 0.55, width: 6 },
+        { from: [105.82, 10.05], to: [105.15, 9.20],  ctrl: [105.55, 9.60],  faction: 'CHMNVN', t0: 0.30, t1: 0.72, width: 5.5 },
+        { from: [106.10, 10.55], to: [105.15, 10.70], ctrl: [105.62, 10.72], faction: 'CHMNVN', t0: 0.35, t1: 0.80, width: 6.5 }
+      ],
+      units: [
+        { faction: 'CHMNVN', path: [[106.62, 10.68], [105.82, 10.05], [105.15, 9.20]], t0: 0.08, t1: 0.75 },
+        { faction: 'CHMNVN', path: [[106.10, 10.55], [105.15, 10.70]], t0: 0.35, t1: 0.82 },
+        { faction: 'VNDCCH', path: [[106.70, 10.78]], t0: 0, t1: 1 }
+      ],
+      battles: [],
+      pulses: [
+        { lon: 105.12, lat: 10.70, color: '#e63928', t0: 0.65, t1: 1.0 },
+        { lon: 105.78, lat: 10.03, color: '#e63928', t0: 0.45, t1: 0.9 },
+        { lon: 106.60, lat: 8.68,  color: '#e63928', t0: 0.50, t1: 0.9 }
+      ]
+    },
+
+    // MỐC 10
+    {
+      date: '1976',
+      duration: 9.0,
+      cam: { lon: 108.5, lat: 15.8, zoom: 1.0 },
+      show17th: false,
+      is1976: true,
+      summary: {
+        kicker: 'Đất nước trọn niềm vui',
+        title: 'Thống nhất đất nước về mặt Nhà nước (1976)',
+        bullets: [
+          '<strong>Tổng tuyển cử hợp nhất (1976):</strong> VNDCCH và CHMNVN tổ chức Tổng tuyển cử chung trên cả nước để hợp nhất về mặt Nhà nước.',
+          '<strong>Những quyết định lịch sử:</strong> Đổi tên nước thành <strong>Cộng hòa Xã hội Chủ nghĩa Việt Nam</strong>; Thủ đô là <strong>Hà Nội</strong>; Sài Gòn – Gia Định đổi tên thành <strong>Thành phố Hồ Chí Minh</strong>.',
+          '<strong>Bước vào kỷ nguyên mới:</strong> Cả nước cùng khôi phục, phát triển kinh tế – xã hội và hàn gắn vết thương chiến tranh.'
+        ],
+        takeaway: 'Cộng hòa Xã hội Chủ nghĩa Việt Nam • Độc lập – Thống nhất!'
+      },
+      control: {
+        north: 1, quangTriLib: 1, tayNguyen: 1, hueDaNang: 1,
+        centralCoast: 1, easternSaigon: 1, saigon: 1, mekongDelta: 1
+      },
+      labels: [
+        { text: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', lon: 108.5, lat: 21.8, style: 'victory', t0: 0.15, t1: 1.0 },
+        { text: 'Tổng tuyển cử thống nhất (1976)', lon: 108.5, lat: 20.6, style: 'banner', t0: 0.25, t1: 1.0 }
+      ],
+      arrows: [
+        { from: [105.85, 20.90], to: [106.70, 10.90], ctrl: [108.35, 16.0], faction: 'VNDCCH', t0: 0.15, t1: 0.70, width: 5, dashed: true }
+      ],
+      units: [
+        { faction: 'VNDCCH', path: [[105.85, 21.03]], t0: 0, t1: 1 },
+        { faction: 'VNDCCH', path: [[106.70, 10.78]], t0: 0, t1: 1 }
+      ],
+      battles: [],
+      pulses: [
+        { lon: 105.85, lat: 21.03, color: '#f1c40f', t0: 0.2, t1: 1.0 },
+        { lon: 106.70, lat: 10.78, color: '#f1c40f', t0: 0.2, t1: 1.0 },
+        { lon: 108.21, lat: 16.06, color: '#f1c40f', t0: 0.35, t1: 1.0 }
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 4. KHỞI TẠO CANVAS, SLIDE MORPH & TRÌNH PHÁT VIDEO TƯ LIỆU
+  // =========================================================================
+  const canvas = document.getElementById('mapCanvas');
+  const ctx = canvas.getContext('2d');
+  const dateCard = document.getElementById('dateCard');
+  const controlsBar = document.getElementById('controlsBar');
+  const timelineTrack = document.getElementById('timelineTrack');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnNext = document.getElementById('btnNext');
+  const btnSpeed = document.getElementById('btnSpeed');
+  const btnAutoSlide = document.getElementById('btnAutoSlide');
+  const btnToggleSlide = document.getElementById('btnToggleSlide');
+  const btnCam = document.getElementById('btnCam');
+  const btnAudio = document.getElementById('btnAudio');
+  const btnHideUI = document.getElementById('btnHideUI');
+  const unhideToast = document.getElementById('unhideToast');
+
+  // Phần tử Slide & Video
+  const slideKicker = document.getElementById('slideKicker');
+  const slideTitle = document.getElementById('slideTitle');
+  const slideStepBadge = document.getElementById('slideStepBadge');
+  const slideBullets = document.getElementById('slideBullets');
+  const slideVideoWrap = document.getElementById('slideVideoWrap');
+  const victoryVideo = document.getElementById('victoryVideo');
+  const victoryIframe = document.getElementById('victoryIframe');
+  const videoFallback = document.getElementById('videoFallback');
+  const btnPickLocalVideo = document.getElementById('btnPickLocalVideo');
+  const localVideoInput = document.getElementById('localVideoInput');
+  const btnChangeVideo = document.getElementById('btnChangeVideo');
+  const slideTakeaway = document.getElementById('slideTakeaway');
+  const btnCloseSlide = document.getElementById('btnCloseSlide');
+  const btnNextFromSlide = document.getElementById('btnNextFromSlide');
+
+  let currentVideoUrl = VICTORY_VIDEO_SRC;
+  let videoInitialized = false;
+
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const paperPatternCanvas = document.createElement('canvas');
+  paperPatternCanvas.width = 160;
+  paperPatternCanvas.height = 160;
+  const pCtx = paperPatternCanvas.getContext('2d');
+  const imgData = pCtx.createImageData(160, 160);
+  for (let i = 0; i < imgData.data.length; i += 4) {
+    const v = 128 + (Math.random() - 0.5) * 48;
+    imgData.data[i] = v;
+    imgData.data[i + 1] = v - 6;
+    imgData.data[i + 2] = v - 18;
+    imgData.data[i + 3] = 16;
+  }
+  pCtx.putImageData(imgData, 0, 0);
+  const paperPattern = ctx.createPattern(paperPatternCanvas, 'repeat');
+
+  const state = {
+    sceneIndex: 0,
+    sceneTime: 0,
+    playing: true,
+    speed: 1,
+    autoCam: true,
+    autoSlide: true,
+    slideOpen: false,
+    slideShownForScene: false,
+    uiHidden: false,
+    camX: lonToX(107.6),
+    camY: latToY(16.0),
+    camZoom: 1.05,
+    isDragging: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    dragCamX: 0,
+    dragCamY: 0,
+    shakeX: 0,
+    shakeY: 0,
+    particles: [],
+    lastSoundTime: 0,
+    lastSceneIdxSound: -1,
+    victorySoundPlayed: false
+  };
+
+  const segmentFills = [];
+  SCENES.forEach((sc, idx) => {
+    const seg = document.createElement('div');
+    seg.className = 'stage-seg' + (sc.videoOnly ? ' is-video-seg' : '');
+    seg.title = sc.videoOnly ? 'Video tư liệu: Chiến thắng 30-04-1975' : sc.date;
+    const fill = document.createElement('div');
+    fill.className = 'stage-fill';
+    seg.appendChild(fill);
+    seg.addEventListener('click', () => {
+      sound.enableIfInteracted();
+      goToScene(idx);
+    });
+    timelineTrack.appendChild(seg);
+    segmentFills.push(fill);
+  });
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Nhận diện link YouTube nếu người dùng dán URL YouTube vào VICTORY_VIDEO_SRC
+  function parseYouTubeEmbed(url) {
+    if (!url) return null;
+    const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    const match = url.match(regExp);
+    return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0` : null;
+  }
+
+  function startVideoPlayback() {
+    const ytEmbed = parseYouTubeEmbed(currentVideoUrl);
+    if (ytEmbed) {
+      victoryVideo.classList.add('hidden');
+      videoFallback.classList.remove('show');
+      victoryIframe.classList.remove('hidden');
+      victoryIframe.src = ytEmbed;
+    } else {
+      victoryIframe.classList.add('hidden');
+      victoryIframe.src = '';
+      victoryVideo.classList.remove('hidden');
+      if (!videoInitialized || victoryVideo.getAttribute('data-src') !== currentVideoUrl) {
+        videoFallback.classList.remove('show');
+        victoryVideo.src = currentVideoUrl;
+        victoryVideo.setAttribute('data-src', currentVideoUrl);
+        videoInitialized = true;
+      }
+      victoryVideo.play().catch(() => {
+        // Trình duyệt chặn autoplay có tiếng hoặc file chưa tồn tại -> giữ controls để bấm
+      });
+    }
+  }
+
+  function stopVideoPlayback() {
+    if (!victoryVideo.paused) {
+      victoryVideo.pause();
+    }
+    if (victoryIframe.src) {
+      victoryIframe.src = '';
+    }
+  }
+
+  victoryVideo.addEventListener('error', () => {
+    videoFallback.classList.add('show');
+  });
+
+  victoryVideo.addEventListener('loadeddata', () => {
+    videoFallback.classList.remove('show');
+  });
+
+  btnPickLocalVideo.addEventListener('click', () => localVideoInput.click());
+  btnChangeVideo.addEventListener('click', () => localVideoInput.click());
+  localVideoInput.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    currentVideoUrl = URL.createObjectURL(file);
+    videoInitialized = false;
+    startVideoPlayback();
+  });
+
+  function populateSlideContent(idx) {
+    const sc = SCENES[idx];
+    const sum = sc.summary;
+    slideKicker.textContent = sum.kicker;
+    slideTitle.textContent = sum.title;
+    slideStepBadge.textContent = `${idx + 1} / ${SCENES.length}`;
+    slideTakeaway.textContent = sum.takeaway;
+
+    if (sc.videoOnly) {
+      slideBullets.classList.add('hidden');
+      slideVideoWrap.classList.add('visible');
+      btnChangeVideo.style.display = 'inline-block';
+      startVideoPlayback();
+    } else {
+      stopVideoPlayback();
+      slideVideoWrap.classList.remove('visible');
+      slideBullets.classList.remove('hidden');
+      btnChangeVideo.style.display = 'none';
+
+      slideBullets.innerHTML = '';
+      sum.bullets.forEach((htmlText, bIdx) => {
+        const li = document.createElement('li');
+        li.className = `slide-item slide-anim delay-${bIdx + 2}`;
+        li.innerHTML = `<span class="slide-dot">${bIdx + 1}</span><div>${htmlText}</div>`;
+        slideBullets.appendChild(li);
+      });
+    }
+
+    if (idx === SCENES.length - 1) {
+      btnNextFromSlide.textContent = 'Xem lại từ đầu ↺';
+    } else {
+      btnNextFromSlide.textContent = 'Tiếp tục ➔';
+    }
+  }
+
+  function openSlide(pausePlayback = true) {
+    populateSlideContent(state.sceneIndex);
+    state.slideOpen = true;
+    document.body.classList.add('slide-open');
+    btnToggleSlide.classList.add('active');
+    if (pausePlayback) {
+      state.playing = false;
+      btnPlay.textContent = '▶';
+    }
+  }
+
+  function closeSlide(resumePlayback = false) {
+    stopVideoPlayback();
+    state.slideOpen = false;
+    document.body.classList.remove('slide-open');
+    btnToggleSlide.classList.remove('active');
+    if (resumePlayback) {
+      state.playing = true;
+      btnPlay.textContent = '⏸';
+    }
+  }
+
+  function goToScene(idx, playTransitionSound = true) {
+    const targetIdx = Math.max(0, Math.min(SCENES.length - 1, idx));
+    const targetScene = SCENES[targetIdx];
+
+    state.sceneIndex = targetIdx;
+    state.particles = [];
+    state.autoCam = true;
+    state.victorySoundPlayed = false;
+
+    btnCam.classList.add('active');
+    dateCard.textContent = targetScene.date;
+
+    if (targetScene.videoOnly) {
+      // Nếu là mốc Slide Video 30/04 -> mở ngay Slide chứa trình phát video
+      state.sceneTime = targetScene.duration;
+      state.slideShownForScene = true;
+      openSlide(true);
+    } else {
+      state.sceneTime = 0;
+      state.slideShownForScene = false;
+      closeSlide(true);
+    }
+
+    if (playTransitionSound && state.lastSceneIdxSound !== state.sceneIndex) {
+      sound.playWhoosh();
+      state.lastSceneIdxSound = state.sceneIndex;
+    }
+  }
+
+  // =========================================================================
+  // 5. HÀM VẼ ĐỒ HỌA PHONG CÁCH "SỬ LƯỢC"
+  // =========================================================================
+  function getBaseScale() {
+    return Math.min(width, height) / 1040;
+  }
+
+  function traceGeoPoly(poly) {
+    ctx.beginPath();
+    poly.forEach((pt, i) => {
+      const w = geoToWorld(pt[0], pt[1]);
+      if (i === 0) ctx.moveTo(w.x, w.y);
+      else ctx.lineTo(w.x, w.y);
+    });
+    ctx.closePath();
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function drawFactionToken(wx, wy, faction, scaleInv, isTankLead = false) {
+    const r = (isTankLead ? 15 : 12.5) * scaleInv;
+
+    ctx.save();
+    ctx.translate(wx, wy);
+
+    ctx.beginPath();
+    ctx.arc(1.5 * scaleInv, 2.5 * scaleInv, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    if (faction === 'VNDCCH') {
+      ctx.fillStyle = '#da251d';
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+      drawStar(0, 0, 5, r * 0.62, r * 0.25, '#ffff00');
+    } else if (faction === 'CHMNVN') {
+      ctx.fillStyle = '#da251d';
+      ctx.fillRect(-r, -r, r * 2, r);
+      ctx.fillStyle = '#1b6ca8';
+      ctx.fillRect(-r, 0, r * 2, r);
+      drawStar(0, 0, 5, r * 0.62, r * 0.25, '#ffff00');
+    } else if (faction === 'VNCH') {
+      ctx.fillStyle = '#f7d117';
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+      ctx.fillStyle = '#d9251d';
+      const sh = r * 0.22;
+      ctx.fillRect(-r, -sh * 2.3, r * 2, sh);
+      ctx.fillRect(-r, -sh * 0.5, r * 2, sh);
+      ctx.fillRect(-r, sh * 1.3, r * 2, sh);
+    } else if (faction === 'USA') {
+      const stripes = 7;
+      const sh = (r * 2) / stripes;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#b22234' : '#ffffff';
+        ctx.fillRect(-r, -r + i * sh, r * 2, sh + 0.5);
+      }
+      ctx.fillStyle = '#3c3b6e';
+      ctx.fillRect(-r, -r, r * 1.05, r * 1.08);
+      ctx.fillStyle = '#ffffff';
+      for (let sx = -0.7; sx <= -0.15; sx += 0.27) {
+        for (let sy = -0.7; sy <= -0.15; sy += 0.27) {
+          ctx.beginPath();
+          ctx.arc(sx * r, sy * r, r * 0.06, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (faction === 'CHINA') {
+      ctx.fillStyle = '#de2910';
+      ctx.fillRect(-r, -r, r * 2, r * 2);
+      drawStar(-r * 0.42, -r * 0.35, 5, r * 0.34, r * 0.14, '#ffde00');
+      drawStar(-r * 0.05, -r * 0.62, 5, r * 0.12, r * 0.05, '#ffde00');
+      drawStar(r * 0.10, -r * 0.42, 5, r * 0.12, r * 0.05, '#ffde00');
+      drawStar(r * 0.08, -r * 0.18, 5, r * 0.12, r * 0.05, '#ffde00');
+      drawStar(-r * 0.08, -r * 0.02, 5, r * 0.12, r * 0.05, '#ffde00');
+    }
+
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.lineWidth = 2.2 * scaleInv;
+    ctx.strokeStyle = isTankLead ? '#ffeb3b' : '#ffffff';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 1.1 * scaleInv, 0, Math.PI * 2);
+    ctx.lineWidth = 1.0 * scaleInv;
+    ctx.strokeStyle = 'rgba(17, 17, 17, 0.75)';
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawStar(cx, cy, spikes, outerR, innerR, color) {
+    let rot = (Math.PI / 2) * 3;
+    let x = cx;
+    let y = cy;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      x = cx + Math.cos(rot) * outerR;
+      y = cy + Math.sin(rot) * outerR;
+      ctx.lineTo(x, y);
+      rot += step;
+
+      x = cx + Math.cos(rot) * innerR;
+      y = cy + Math.sin(rot) * innerR;
+      ctx.lineTo(x, y);
+      rot += step;
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function quadBezierPoint(p0, p1, p2, t) {
+    const mt = 1 - t;
+    return {
+      x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+      y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+    };
+  }
+
+  function drawTacticalArrow(arrow, progress, scaleInv) {
+    if (progress <= 0) return;
+    const p0 = geoToWorld(arrow.from[0], arrow.from[1]);
+    const p1 = geoToWorld(arrow.ctrl[0], arrow.ctrl[1]);
+    const p2 = geoToWorld(arrow.to[0], arrow.to[1]);
+
+    const colorMap = {
+      VNDCCH: { fill: '#d92b2b', stroke: '#4a0d0d' },
+      CHMNVN: { fill: '#e03c31', stroke: '#4a0d0d' },
+      VNCH:   { fill: '#e6b422', stroke: '#4a3605' },
+      USA:    { fill: '#2c7bb6', stroke: '#102e45' },
+      CHINA:  { fill: '#b8251e', stroke: '#3d0907' }
+    };
+    const palette = colorMap[arrow.faction] || colorMap.VNDCCH;
+
+    const steps = 28;
+    const maxStep = Math.max(1, Math.floor(steps * progress));
+    const pts = [];
+    for (let i = 0; i <= maxStep; i++) {
+      const t = (i / maxStep) * progress;
+      pts.push(quadBezierPoint(p0, p1, p2, t));
+    }
+    if (pts.length < 2) return;
+
+    const baseWidth = (arrow.width || 5.5) * scaleInv;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (arrow.dashed) {
+      ctx.setLineDash([8 * scaleInv, 6 * scaleInv]);
+    }
+
+    ctx.beginPath();
+    pts.forEach((pt, i) => {
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.lineWidth = baseWidth + 2.6 * scaleInv;
+    ctx.strokeStyle = palette.stroke;
+    ctx.stroke();
+
+    ctx.beginPath();
+    pts.forEach((pt, i) => {
+      if (i === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.lineWidth = baseWidth;
+    ctx.strokeStyle = palette.fill;
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    const tip = pts[pts.length - 1];
+    const prev = pts[Math.max(0, pts.length - 2)];
+    const angle = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+    const headLen = baseWidth * 2.25;
+    const headWidth = baseWidth * 1.45;
+
+    ctx.translate(tip.x, tip.y);
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+    ctx.moveTo(headLen * 0.45, 0);
+    ctx.lineTo(-headLen * 0.55, -headWidth);
+    ctx.lineTo(-headLen * 0.30, 0);
+    ctx.lineTo(-headLen * 0.55, headWidth);
+    ctx.closePath();
+
+    ctx.fillStyle = palette.fill;
+    ctx.fill();
+    ctx.lineWidth = 1.6 * scaleInv;
+    ctx.strokeStyle = palette.stroke;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawWavingVictoryFlag(wx, wy, timeSec, scaleInv) {
+    ctx.save();
+    ctx.translate(wx, wy);
+
+    const poleH = 28 * scaleInv;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -poleH);
+    ctx.lineWidth = 2.2 * scaleInv;
+    ctx.strokeStyle = '#222222';
+    ctx.stroke();
+
+    const flagW = 24 * scaleInv;
+    const flagH = 15 * scaleInv;
+    const wave = Math.sin(timeSec * 8) * 2.2 * scaleInv;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -poleH);
+    ctx.quadraticCurveTo(flagW * 0.5, -poleH + wave, flagW, -poleH - wave * 0.5);
+    ctx.lineTo(flagW, -poleH + flagH * 0.5 - wave * 0.5);
+    ctx.quadraticCurveTo(flagW * 0.5, -poleH + flagH * 0.5 + wave, 0, -poleH + flagH * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = '#da251d';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(0, -poleH + flagH * 0.5);
+    ctx.quadraticCurveTo(flagW * 0.5, -poleH + flagH * 0.5 + wave, flagW, -poleH + flagH * 0.5 - wave * 0.5);
+    ctx.lineTo(flagW, -poleH + flagH - wave * 0.5);
+    ctx.quadraticCurveTo(flagW * 0.5, -poleH + flagH + wave, 0, -poleH + flagH);
+    ctx.closePath();
+    ctx.fillStyle = '#1b6ca8';
+    ctx.fill();
+
+    drawStar(flagW * 0.48, -poleH + flagH * 0.5 + wave * 0.45, 5, flagH * 0.34, flagH * 0.14, '#ffff00');
+
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. VÒNG LẶP CẬP NHẬT & RENDER 60 FPS
+  // =========================================================================
+  let lastTimestamp = performance.now();
+
+  function update(dt) {
+    const scene = SCENES[state.sceneIndex];
+
+    if (state.playing && !scene.videoOnly) {
+      state.sceneTime += dt * state.speed;
+      if (state.sceneTime >= scene.duration) {
+        state.sceneTime = scene.duration;
+
+        if (state.autoSlide && !state.slideShownForScene) {
+          state.slideShownForScene = true;
+          openSlide(true);
+        } else if (state.sceneIndex < SCENES.length - 1) {
+          goToScene(state.sceneIndex + 1);
+        } else {
+          state.playing = false;
+          btnPlay.textContent = '▶';
+        }
+      }
+    }
+
+    const progress = clamp01(state.sceneTime / scene.duration);
+
+    segmentFills.forEach((fill, idx) => {
+      if (idx < state.sceneIndex) fill.style.width = '100%';
+      else if (idx > state.sceneIndex) fill.style.width = '0%';
+      else fill.style.width = `${(progress * 100).toFixed(1)}%`;
+    });
+
+    if (state.autoCam && !state.isDragging) {
+      const targetX = lonToX(scene.cam.lon);
+      const targetY = latToY(scene.cam.lat);
+      const targetZoom = scene.cam.zoom;
+      const smooth = 1 - Math.exp(-3.4 * dt);
+      state.camX = lerp(state.camX, targetX, smooth);
+      state.camY = lerp(state.camY, targetY, smooth);
+      state.camZoom = lerp(state.camZoom, targetZoom, smooth);
+    }
+
+    let activeShake = 0;
+    let battleTriggeredThisFrame = false;
+
+    if (state.playing && scene.battles) {
+      scene.battles.forEach(b => {
+        if (progress >= b.t0 && progress <= b.t1) {
+          activeShake = Math.max(activeShake, b.intensity * 1.8);
+          if (Math.random() < dt * 16 * b.intensity) {
+            const w = geoToWorld(
+              b.lon + (Math.random() - 0.5) * 0.25,
+              b.lat + (Math.random() - 0.5) * 0.25
+            );
+            state.particles.push({
+              x: w.x,
+              y: w.y,
+              vx: (Math.random() - 0.5) * 14,
+              vy: (Math.random() - 0.5) * 14 - 4,
+              life: 0,
+              maxLife: 0.35 + Math.random() * 0.35,
+              type: Math.random() < 0.45 ? 'flash' : 'smoke'
+            });
+            battleTriggeredThisFrame = true;
+          }
+        }
+      });
+    }
+
+    const nowSec = performance.now() / 1000;
+    if (battleTriggeredThisFrame && nowSec - state.lastSoundTime > 0.22) {
+      if (Math.random() < 0.35) sound.playArtillery();
+      else sound.playGunshot();
+      state.lastSoundTime = nowSec;
+    }
+
+    if (state.playing && !state.victorySoundPlayed) {
+      if ((state.sceneIndex === 6 && progress >= 0.76) || (state.sceneIndex === 9 && progress >= 0.20)) {
+        sound.playTriumph();
+        state.victorySoundPlayed = true;
+      }
+    }
+
+    if (activeShake > 0) {
+      state.shakeX = (Math.random() - 0.5) * activeShake * 2;
+      state.shakeY = (Math.random() - 0.5) * activeShake * 2;
+    } else {
+      state.shakeX = lerp(state.shakeX, 0, 0.25);
+      state.shakeY = lerp(state.shakeY, 0, 0.25);
+    }
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life += dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.life >= p.maxLife) {
+        state.particles.splice(i, 1);
+      }
+    }
+  }
+
+  function render() {
+    const scene = SCENES[state.sceneIndex];
+    const progress = clamp01(state.sceneTime / scene.duration);
+    const totalScale = getBaseScale() * state.camZoom;
+    const scaleInv = 1 / totalScale;
+    const nowSec = performance.now() / 1000;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    ctx.fillStyle = '#5c7684';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.translate(width * 0.5 + state.shakeX, height * 0.5 + state.shakeY);
+    ctx.scale(totalScale, totalScale);
+    ctx.translate(-state.camX, -state.camY);
+
+    ctx.save();
+    ctx.lineJoin = 'round';
+    traceGeoPoly(VIETNAM_MAINLAND);
+    ctx.lineWidth = 18 * scaleInv;
+    ctx.strokeStyle = 'rgba(155, 188, 204, 0.14)';
+    ctx.stroke();
+
+    ctx.lineWidth = 8 * scaleInv;
+    ctx.strokeStyle = 'rgba(175, 205, 218, 0.20)';
+    ctx.stroke();
+
+    const archCenters = [
+      { lon: 111.9, lat: 16.45, rx: 68, ry: 44 },
+      { lon: 113.8, lat: 9.85,  rx: 125, ry: 95 }
+    ];
+    archCenters.forEach(ac => {
+      const w = geoToWorld(ac.lon, ac.lat);
+      for (let ring = 1; ring <= 3; ring++) {
+        ctx.beginPath();
+        ctx.ellipse(w.x, w.y, ac.rx * (0.65 + ring * 0.22), ac.ry * (0.65 + ring * 0.22), -0.35, 0, Math.PI * 2);
+        ctx.lineWidth = 1.2 * scaleInv;
+        ctx.strokeStyle = `rgba(170, 202, 216, ${0.28 - ring * 0.06})`;
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    NEIGHBOR_POLYGONS.forEach(poly => {
+      traceGeoPoly(poly);
+      ctx.fillStyle = '#c5b89b';
+      ctx.fill();
+      ctx.lineWidth = 1.1 * scaleInv;
+      ctx.strokeStyle = 'rgba(92, 82, 64, 0.45)';
+      ctx.stroke();
+    });
+
+    ctx.save();
+    traceGeoPoly(VIETNAM_MAINLAND);
+    ctx.shadowColor = 'rgba(20, 32, 40, 0.38)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = '#dcc89e';
+    ctx.fill();
+    ctx.restore();
+
+    ISLAND_POLYGONS.forEach(isl => {
+      traceGeoPoly(isl.poly);
+      ctx.fillStyle = '#dcc89e';
+      ctx.fill();
+      ctx.lineWidth = 1.2 * scaleInv;
+      ctx.strokeStyle = '#5c4d36';
+      ctx.stroke();
+    });
+
+    ARCHIPELAGO_ISLANDS.forEach(isl => {
+      const w = geoToWorld(isl.lon, isl.lat);
+      const ir = Math.max(isl.r * 0.85, 2.3 * scaleInv);
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, ir + 3.2 * scaleInv, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(130, 175, 192, 0.35)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, ir, 0, Math.PI * 2);
+      ctx.fillStyle = '#e3d1a8';
+      ctx.fill();
+      ctx.lineWidth = 0.9 * scaleInv;
+      ctx.strokeStyle = '#4a3d28';
+      ctx.stroke();
+    });
+
+    ctx.save();
+    traceGeoPoly(VIETNAM_MAINLAND);
+    ctx.clip();
+
+    const zoneKeys = Object.keys(CONTROL_ZONES);
+    zoneKeys.forEach(key => {
+      let val = scene.control[key] || 0;
+      if (scene.controlTarget && scene.controlTarget[key] !== undefined && scene.controlTransition) {
+        const [tStart, tEnd] = scene.controlTransition;
+        const localT = easeInOutCubic(clamp01((progress - tStart) / (tEnd - tStart)));
+        val = lerp(val, scene.controlTarget[key], localT);
+      }
+
+      traceGeoPoly(CONTROL_ZONES[key]);
+      if (val >= 0.99) {
+        ctx.fillStyle = 'rgba(205, 52, 42, 0.24)';
+        ctx.fill();
+      } else if (val <= 0.01) {
+        ctx.fillStyle = 'rgba(218, 165, 32, 0.22)';
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(218, 165, 32, ${0.22 * (1 - val)})`;
+        ctx.fill();
+        ctx.fillStyle = `rgba(205, 52, 42, ${0.24 * val})`;
+        ctx.fill();
+      }
+    });
+
+    MOUNTAIN_RANGES.forEach(range => {
+      for (let i = 0; i < range.length - 1; i++) {
+        const pA = geoToWorld(range[i][0], range[i][1]);
+        const pB = geoToWorld(range[i + 1][0], range[i + 1][1]);
+        const segs = 12;
+        const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+        const perp = ang + Math.PI / 2;
+        for (let s = 0; s <= segs; s++) {
+          const t = s / segs;
+          const mx = lerp(pA.x, pB.x, t);
+          const my = lerp(pA.y, pB.y, t);
+          const ridgeW = (5 + Math.sin(s * 1.7) * 2.5);
+          ctx.beginPath();
+          ctx.moveTo(mx - Math.cos(perp) * ridgeW, my - Math.sin(perp) * ridgeW);
+          ctx.lineTo(mx, my);
+          ctx.lineTo(mx + Math.cos(perp) * ridgeW, my + Math.sin(perp) * ridgeW);
+          ctx.lineWidth = 0.85 * scaleInv;
+          ctx.strokeStyle = 'rgba(110, 88, 56, 0.34)';
+          ctx.stroke();
+        }
+      }
+    });
+
+    RIVERS.forEach(rv => {
+      ctx.beginPath();
+      rv.forEach((pt, idx) => {
+        const w = geoToWorld(pt[0], pt[1]);
+        if (idx === 0) ctx.moveTo(w.x, w.y);
+        else ctx.lineTo(w.x, w.y);
+      });
+      ctx.lineWidth = 1.35 * scaleInv;
+      ctx.strokeStyle = 'rgba(65, 112, 138, 0.65)';
+      ctx.stroke();
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    TRUONG_SON_TRAIL.forEach((pt, idx) => {
+      const w = geoToWorld(pt[0], pt[1]);
+      if (idx === 0) ctx.moveTo(w.x, w.y);
+      else ctx.lineTo(w.x, w.y);
+    });
+    ctx.setLineDash([4 * scaleInv, 4 * scaleInv]);
+    ctx.lineWidth = 1.4 * scaleInv;
+    ctx.strokeStyle = 'rgba(175, 42, 32, 0.55)';
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+
+    traceGeoPoly(VIETNAM_MAINLAND);
+    ctx.lineWidth = 1.5 * scaleInv;
+    ctx.strokeStyle = '#4f3f29';
+    ctx.stroke();
+
+    if (scene.show17th) {
+      const p17L = geoToWorld(106.45, 16.95);
+      const p17R = geoToWorld(107.65, 16.95);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p17L.x, p17L.y);
+      ctx.lineTo(p17R.x, p17R.y);
+      ctx.setLineDash([5 * scaleInv, 4 * scaleInv]);
+      ctx.lineWidth = 2.0 * scaleInv;
+      ctx.strokeStyle = '#c0392b';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (scene.pulses) {
+      scene.pulses.forEach(pl => {
+        if (progress >= pl.t0 && progress <= pl.t1) {
+          const w = geoToWorld(pl.lon, pl.lat);
+          const wave = ((nowSec * 1.4) % 1);
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, (6 + wave * 28) * scaleInv, 0, Math.PI * 2);
+          ctx.lineWidth = 2.2 * scaleInv;
+          ctx.strokeStyle = pl.color;
+          ctx.globalAlpha = (1 - wave) * 0.75;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      });
+    }
+
+    if (scene.arrows) {
+      scene.arrows.forEach(arr => {
+        const localT = easeInOutCubic(clamp01((progress - arr.t0) / (arr.t1 - arr.t0)));
+        drawTacticalArrow(arr, localT, scaleInv);
+      });
+    }
+
+    if (scene.units) {
+      scene.units.forEach(u => {
+        if (progress < u.t0) return;
+        const uProg = clamp01((progress - u.t0) / Math.max(0.01, u.t1 - u.t0));
+        let posGeo = u.path[0];
+        if (u.path.length > 1) {
+          const scaled = uProg * (u.path.length - 1);
+          const segIdx = Math.min(u.path.length - 2, Math.floor(scaled));
+          const segT = scaled - segIdx;
+          posGeo = [
+            lerp(u.path[segIdx][0], u.path[segIdx + 1][0], segT),
+            lerp(u.path[segIdx][1], u.path[segIdx + 1][1], segT)
+          ];
+        }
+        const w = geoToWorld(posGeo[0], posGeo[1]);
+        drawFactionToken(w.x, w.y, u.faction, scaleInv, u.isTankLead);
+      });
+    }
+
+    if (scene.victoryFlagAt && progress >= scene.victoryFlagAt.t0) {
+      const vf = geoToWorld(scene.victoryFlagAt.lon, scene.victoryFlagAt.lat);
+      drawWavingVictoryFlag(vf.x, vf.y, nowSec, scaleInv);
+    }
+
+    state.particles.forEach(p => {
+      const lifeRatio = p.life / p.maxLife;
+      if (p.type === 'flash') {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (3.5 * (1 - lifeRatio)) * scaleInv, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 235, 120, ${1 - lifeRatio})`;
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (3 + lifeRatio * 9) * scaleInv, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(75, 75, 75, ${(1 - lifeRatio) * 0.45})`;
+        ctx.fill();
+      }
+    });
+
+    const archLabels = [
+      { text: 'Quần đảo Hoàng Sa', lon: 111.95, lat: 15.85 },
+      { text: 'Quần đảo Trường Sa', lon: 113.85, lat: 9.25 }
+    ];
+    archLabels.forEach(al => {
+      const w = geoToWorld(al.lon, al.lat);
+      ctx.save();
+      ctx.font = `700 ${11.5 * scaleInv}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3 * scaleInv;
+      ctx.strokeStyle = 'rgba(28, 42, 50, 0.85)';
+      ctx.strokeText(al.text, w.x, w.y);
+      ctx.fillStyle = '#e6f2f8';
+      ctx.fillText(al.text, w.x, w.y);
+      ctx.restore();
+    });
+
+    CITIES.forEach(c => {
+      if (c.tier === 2 && state.camZoom < 1.35) return;
+      if (c.tier === 3 && state.camZoom < 2.6) return;
+
+      const w = geoToWorld(c.lon, c.lat);
+      const labelText = (scene.is1976 && c.alt1976) ? c.alt1976 : c.name;
+
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, (c.capital ? 3.8 : 2.6) * scaleInv, 0, Math.PI * 2);
+      ctx.fillStyle = c.capital ? '#da251d' : '#1f1f1f';
+      ctx.fill();
+      ctx.lineWidth = 1.1 * scaleInv;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.save();
+      const fontSize = (c.tier === 1 ? 12.5 : 11) * scaleInv;
+      ctx.font = `${c.tier === 1 ? '800' : '600'} ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const offsetX = 5.5 * scaleInv;
+
+      ctx.lineWidth = 3.2 * scaleInv;
+      ctx.strokeStyle = 'rgba(248, 241, 224, 0.92)';
+      ctx.strokeText(labelText, w.x + offsetX, w.y);
+
+      ctx.fillStyle = c.capital ? '#8c1515' : '#1a1a1a';
+      ctx.fillText(labelText, w.x + offsetX, w.y);
+      ctx.restore();
+    });
+
+    if (scene.labels) {
+      scene.labels.forEach(lb => {
+        if (progress < lb.t0 || progress > lb.t1) return;
+        const fadeIn = clamp01((progress - lb.t0) / 0.08);
+        const fadeOut = clamp01((lb.t1 - progress) / 0.08);
+        const alpha = Math.min(fadeIn, fadeOut);
+
+        const w = geoToWorld(lb.lon, lb.lat);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (lb.style === 'banner' || lb.style === 'victory') {
+          const fs = (lb.style === 'victory' ? 14.5 : 13) * scaleInv;
+          ctx.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          const metrics = ctx.measureText(lb.text);
+          const padX = 9 * scaleInv;
+          const boxW = metrics.width + padX * 2;
+          const boxH = fs + 8 * scaleInv;
+
+          ctx.fillStyle = lb.style === 'victory' ? '#b81d18' : '#ffffff';
+          ctx.fillRect(w.x - boxW * 0.5, w.y - boxH * 0.5, boxW, boxH);
+
+          ctx.lineWidth = 1.8 * scaleInv;
+          ctx.strokeStyle = '#111111';
+          ctx.strokeRect(w.x - boxW * 0.5, w.y - boxH * 0.5, boxW, boxH);
+
+          ctx.fillStyle = lb.style === 'victory' ? '#ffeb3b' : '#111111';
+          ctx.fillText(lb.text, w.x, w.y + 0.5 * scaleInv);
+        } else if (lb.style === 'country') {
+          ctx.font = `700 ${13 * scaleInv}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.fillStyle = 'rgba(72, 62, 46, 0.72)';
+          ctx.fillText(lb.text.toUpperCase(), w.x, w.y);
+        } else {
+          const fs = 11.5 * scaleInv;
+          ctx.font = `700 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.lineWidth = 3 * scaleInv;
+          ctx.strokeStyle = 'rgba(255, 252, 245, 0.92)';
+          ctx.strokeText(lb.text, w.x, w.y);
+
+          ctx.fillStyle = lb.style === 'lib' ? '#b31b1b' : (lb.style === 'warn' ? '#7a5200' : '#1f2933');
+          ctx.fillText(lb.text, w.x, w.y);
+        }
+        ctx.restore();
+      });
+    }
+
+    ctx.restore();
+
+    if (paperPattern) {
+      ctx.fillStyle = paperPattern;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    const grad = ctx.createRadialGradient(
+      width * 0.5, height * 0.5, Math.min(width, height) * 0.35,
+      width * 0.5, height * 0.5, Math.max(width, height) * 0.75
+    );
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    grad.addColorStop(1, 'rgba(18, 24, 28, 0.28)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  function loop(timestamp) {
+    const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+    lastTimestamp = timestamp;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // =========================================================================
+  // 7. TƯƠNG TÁC CHUỘT, SLIDE & PHÍM TẮT THUYẾT TRÌNH
+  // =========================================================================
+  canvas.addEventListener('mousedown', e => {
+    sound.enableIfInteracted();
+    state.isDragging = true;
+    state.autoCam = false;
+    btnCam.classList.remove('active');
+    state.dragStartX = e.clientX;
+    state.dragStartY = e.clientY;
+    state.dragCamX = state.camX;
+    state.dragCamY = state.camY;
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!state.isDragging) return;
+    const s = getBaseScale() * state.camZoom;
+    state.camX = state.dragCamX - (e.clientX - state.dragStartX) / s;
+    state.camY = state.dragCamY - (e.clientY - state.dragStartY) / s;
+  });
+
+  window.addEventListener('mouseup', () => {
+    state.isDragging = false;
+  });
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    sound.enableIfInteracted();
+    state.autoCam = false;
+    btnCam.classList.remove('active');
+
+    const zoomFactor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+    const oldScale = getBaseScale() * state.camZoom;
+    const newZoom = Math.max(0.75, Math.min(7.5, state.camZoom * zoomFactor));
+    const newScale = getBaseScale() * newZoom;
+
+    const mx = e.clientX - width * 0.5;
+    const my = e.clientY - height * 0.5;
+    state.camX += mx * (1 / oldScale - 1 / newScale);
+    state.camY += my * (1 / oldScale - 1 / newScale);
+    state.camZoom = newZoom;
+  }, { passive: false });
+
+  let lastTouchDist = 0;
+  canvas.addEventListener('touchstart', e => {
+    sound.enableIfInteracted();
+    if (e.touches.length === 1) {
+      state.isDragging = true;
+      state.autoCam = false;
+      btnCam.classList.remove('active');
+      state.dragStartX = e.touches[0].clientX;
+      state.dragStartY = e.touches[0].clientY;
+      state.dragCamX = state.camX;
+      state.dragCamY = state.camY;
+    } else if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      lastTouchDist = Math.hypot(dx, dy);
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', e => {
+    if (e.touches.length === 1 && state.isDragging) {
+      const s = getBaseScale() * state.camZoom;
+      state.camX = state.dragCamX - (e.touches[0].clientX - state.dragStartX) / s;
+      state.camY = state.dragCamY - (e.touches[0].clientY - state.dragStartY) / s;
+    } else if (e.touches.length === 2 && lastTouchDist > 0) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      state.camZoom = Math.max(0.75, Math.min(7.5, state.camZoom * (dist / lastTouchDist)));
+      lastTouchDist = dist;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', () => {
+    state.isDragging = false;
+    lastTouchDist = 0;
+  });
+
+  function advanceNext() {
+    sound.enableIfInteracted();
+    if (state.sceneIndex < SCENES.length - 1) {
+      goToScene(state.sceneIndex + 1);
+    } else {
+      goToScene(0);
+    }
+  }
+
+  function togglePlay() {
+    sound.enableIfInteracted();
+    const currentScene = SCENES[state.sceneIndex];
+
+    // Nếu đang ở Slide Video 30/04 -> phím Space dùng để phát/tạm dừng video
+    if (state.slideOpen && currentScene.videoOnly) {
+      if (!victoryVideo.classList.contains('hidden')) {
+        if (victoryVideo.paused) victoryVideo.play().catch(() => {});
+        else victoryVideo.pause();
+      }
+      return;
+    }
+
+    if (state.slideOpen) {
+      if (state.sceneTime >= currentScene.duration - 0.05) {
+        advanceNext();
+      } else {
+        closeSlide(true);
+      }
+      return;
+    }
+
+    if (!state.playing && state.sceneIndex === SCENES.length - 1 && state.sceneTime >= currentScene.duration) {
+      goToScene(0, false);
+    }
+    state.playing = !state.playing;
+    btnPlay.textContent = state.playing ? '⏸' : '▶';
+  }
+
+  function toggleHideUI() {
+    state.uiHidden = !state.uiHidden;
+    controlsBar.classList.toggle('hidden-ui', state.uiHidden);
+    if (state.uiHidden) {
+      unhideToast.classList.add('show');
+      setTimeout(() => unhideToast.classList.remove('show'), 2200);
+    } else {
+      unhideToast.classList.remove('show');
+    }
+  }
+
+  btnCloseSlide.addEventListener('click', () => {
+    sound.enableIfInteracted();
+    const currentScene = SCENES[state.sceneIndex];
+    if (!currentScene.videoOnly && state.sceneTime >= currentScene.duration - 0.05) {
+      state.sceneTime = 0;
+      state.slideShownForScene = false;
+    }
+    closeSlide(!currentScene.videoOnly);
+  });
+
+  btnNextFromSlide.addEventListener('click', advanceNext);
+
+  btnAutoSlide.addEventListener('click', () => {
+    state.autoSlide = !state.autoSlide;
+    btnAutoSlide.classList.toggle('active', state.autoSlide);
+  });
+
+  btnToggleSlide.addEventListener('click', () => {
+    sound.enableIfInteracted();
+    if (state.slideOpen) closeSlide(false);
+    else openSlide(true);
+  });
+
+  btnPlay.addEventListener('click', togglePlay);
+  btnPrev.addEventListener('click', () => {
+    sound.enableIfInteracted();
+    goToScene(state.sceneIndex - 1);
+  });
+  btnNext.addEventListener('click', advanceNext);
+
+  const speeds = [1, 1.5, 2];
+  btnSpeed.addEventListener('click', () => {
+    const nextIdx = (speeds.indexOf(state.speed) + 1) % speeds.length;
+    state.speed = speeds[nextIdx];
+    btnSpeed.textContent = `${state.speed}x`;
+  });
+
+  btnCam.addEventListener('click', () => {
+    state.autoCam = !state.autoCam;
+    btnCam.classList.toggle('active', state.autoCam);
+  });
+
+  btnAudio.addEventListener('click', () => {
+    const isMuted = sound.toggleMute();
+    btnAudio.textContent = isMuted ? '🔇' : '🔊';
+    btnAudio.classList.toggle('active', !isMuted);
+  });
+
+  btnHideUI.addEventListener('click', toggleHideUI);
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.code === 'ArrowRight') {
+      e.preventDefault();
+      advanceNext();
+    } else if (e.code === 'ArrowLeft') {
+      e.preventDefault();
+      sound.enableIfInteracted();
+      goToScene(state.sceneIndex - 1);
+    } else if (e.key === 's' || e.key === 'S') {
+      e.preventDefault();
+      sound.enableIfInteracted();
+      if (state.slideOpen) closeSlide(false);
+      else openSlide(true);
+    } else if (e.key === 'h' || e.key === 'H' || e.code === 'Escape') {
+      toggleHideUI();
+    } else if (e.key === 'm' || e.key === 'M') {
+      const isMuted = sound.toggleMute();
+      btnAudio.textContent = isMuted ? '🔇' : '🔊';
+      btnAudio.classList.toggle('active', !isMuted);
+    }
+  });
+
+  goToScene(0, false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
